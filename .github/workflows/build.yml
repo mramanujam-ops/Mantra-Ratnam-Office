@@ -291,18 +291,25 @@ jobs:
           $vcpkgCache = '${{ github.workspace }}/.cache/vcpkg'
           New-Item -ItemType Directory -Force -Path $vcpkgCache | Out-Null
           $env:VCPKG_BINARY_SOURCES = "clear;files,$vcpkgCache,readwrite"
-          .\build\windows\build.ps1 -Ccache `
-            -CommonDir "${{ github.workspace }}\common" `
-            -ProductVersion "${{ needs.version.outputs.product_version }}" `
-            -BuildNumber "${{ needs.version.outputs.build_number }}" `
-            -Arch x64 `
-            -WinSdkVersion 10.0.22621.0 `
-            -Target standalone `
-            -CompanyName "${{ matrix.brand.company_name }}" `
-            -ProductName "${{ matrix.brand.product_name }}" `
-            -UpdateFeedUrl '' `
-            -UpdatePublicKey '' `
-            -UpdateVersion "${{ needs.version.outputs.update_version }}"
+          # Map workspace to short drive X: so Inno Setup never hits Windows MAX_PATH (260 chars)
+          subst X: "${{ github.workspace }}"
+          Push-Location X:\
+          try {
+            X:\build\windows\build.ps1 -Ccache `
+              -CommonDir "X:\common" `
+              -ProductVersion "${{ needs.version.outputs.product_version }}" `
+              -BuildNumber "${{ needs.version.outputs.build_number }}" `
+              -Arch x64 `
+              -WinSdkVersion 10.0.22621.0 `
+              -Target standalone `
+              -CompanyName "${{ matrix.brand.company_name }}" `
+              -ProductName "${{ matrix.brand.product_name }}" `
+              -UpdateFeedUrl '' `
+              -UpdatePublicKey '' `
+              -UpdateVersion "${{ needs.version.outputs.update_version }}"
+          } finally {
+            Pop-Location
+          }
 
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true' && hashFiles('.cache/vcpkg/**') != ''
@@ -318,7 +325,8 @@ jobs:
           path: ${{ env.SCCACHE_DIR }}
           key: sccache-windows-amd64-${{ github.run_id }}
 
-      - uses: actions/upload-artifact@v4
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
         with:
           name: windows-packages-mantra-ratnam-office-amd64
           path: |
