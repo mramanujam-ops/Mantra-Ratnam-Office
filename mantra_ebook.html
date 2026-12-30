@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism eBook Studio — Global Publishing Workspace</title>
+<style>
+  :root {
+    --bg: #eef3fb;
+    --surface: #ffffff;
+    --surface-2: #f5f8fd;
+    --border: rgba(15, 23, 42, 0.11);
+    --border-strong: rgba(15, 23, 42, 0.20);
+    --text: #0f172a;
+    --text-sec: #334155;
+    --muted: #64748b;
+    --accent: #7c3aed;
+    --accent-2: #0ea5e9;
+    --accent-soft: rgba(124, 58, 237, 0.12);
+    --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-book: Georgia, "Palatino Linotype", "Book Antiqua", "Noto Serif Telugu", "Nirmala UI", serif;
+  }
+  body.prism-dark {
+    --bg: #070912;
+    --surface: #0f1320;
+    --surface-2: #161c2e;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.20);
+    --text: #f5f7fc;
+    --text-sec: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #8b5cf6;
+    --accent-2: #38bdf8;
+    --accent-soft: rgba(139, 92, 246, 0.20);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    font-family: var(--font-ui); background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* Top Formatting & Export Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap;
+  }
+  .tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13.5px; font-weight: 700; color: var(--text); padding-right: 8px;
+    border-right: 1px solid var(--border);
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .btn, .sel {
+    height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-family: var(--font-ui);
+    font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover, .sel:hover { border-color: var(--border-strong); background: var(--accent-soft); }
+  .btn.icon-btn { min-width: 30px; padding: 0 8px; justify-content: center; }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent; color: #ffffff;
+  }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .tb-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+  .stat-pill {
+    font-size: 11px; color: var(--muted); padding: 4px 9px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+
+  /* Main Split Workspace */
+  .main { flex: 1; display: flex; min-height: 0; }
+
+  /* Left Sidebar with Chapters / Templates / Blocks Tabs */
+  .sidebar {
+    width: 286px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; min-height: 0;
+  }
+  .sb-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    padding: 10px 10px 8px; border-bottom: 1px solid var(--border);
+  }
+  .sb-tab {
+    height: 30px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-family: var(--font-ui);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+  }
+  .sb-tab:hover { color: var(--text); background: var(--surface-2); }
+  .sb-tab.active {
+    background: var(--accent-soft); color: var(--text); border-color: var(--accent);
+  }
+  .sb-pane { display: none; flex: 1; overflow-y: auto; padding: 12px; flex-direction: column; gap: 10px; }
+  .sb-pane.active { display: flex; }
+
+  .field-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.09em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 4px; display: block;
+  }
+  .inp {
+    width: 100%; height: 32px; padding: 0 10px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family: var(--font-ui); font-size: 12.5px; outline: none;
+  }
+  .inp:focus { border-color: var(--accent); }
+
+  .chap-header { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .chap-list { display: flex; flex-direction: column; gap: 5px; }
+  .chap-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+    background: var(--surface-2); color: var(--text-sec); cursor: pointer;
+    font-size: 12.5px; font-weight: 500; transition: all 0.14s;
+  }
+  .chap-item:hover { border-color: var(--border-strong); color: var(--text); }
+  .chap-item.active {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 700;
+  }
+  .chap-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chap-del {
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 14px; line-height: 1; padding: 2px 4px; border-radius: 4px;
+  }
+  .chap-del:hover { color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+
+  /* Template & Block Cards in Sidebar */
+  .sb-card {
+    padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); cursor: pointer; text-align: left;
+    transition: transform 0.14s, border-color 0.14s, background 0.14s;
+  }
+  .sb-card:hover {
+    border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px);
+  }
+  .sb-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+  .sb-card-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .sb-card-tag {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px;
+    border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    text-transform: uppercase;
+  }
+  .sb-card-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* Publishing Canvas — ALWAYS Crisp High-Contrast Ink on White Paper */
+  .canvas-wrap {
+    flex: 1; overflow-y: auto; padding: 28px 24px 48px;
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--bg);
+  }
+  .book-page {
+    width: 100%; max-width: 720px; min-height: 920px;
+    background: #ffffff; color: #0f172a;
+    border-radius: 10px; padding: 54px 62px;
+    box-shadow: 0 20px 50px -14px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    font-family: var(--font-book); font-size: 16px; line-height: 1.75;
+    outline: none; transition: max-width 0.2s ease;
+  }
+  .book-page.size-trade { max-width: 640px; padding: 48px 54px; }
+  .book-page.size-a5    { max-width: 580px; padding: 42px 46px; }
+  .book-page.size-a4    { max-width: 816px; padding: 56px 68px; }
+
+  .page-running-head {
+    display: flex; justify-content: space-between; font-family: var(--font-ui);
+    font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #94a3b8; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 26px;
+    user-select: none;
+  }
+  #editor { outline: none; min-height: 760px; color: #0f172a; }
+  #editor h1 {
+    font-size: 28px; line-height: 1.25; color: #0f172a; margin: 0 0 16px;
+    padding-bottom: 10px; border-bottom: 2px solid #7c3aed; font-weight: 700;
+  }
+  #editor h2 { font-size: 20px; color: #1e293b; margin: 24px 0 10px; font-weight: 700; }
+  #editor p { margin: 0 0 14px; color: #1e293b; }
+
+  /* Clean Global Publishing Components inside the Book Page */
+  .pb-callout {
+    background: #f5f3ff; border-left: 4px solid #7c3aed; border-radius: 0 8px 8px 0;
+    padding: 14px 18px; margin: 18px 0; color: #1e1b4b; font-family: var(--font-ui); font-size: 14.5px;
+  }
+  .pb-callout strong { color: #5b21b6; display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pb-quote {
+    border-left: 3px solid #0ea5e9; padding: 10px 20px; margin: 22px 12px;
+    font-style: italic; font-size: 17.5px; color: #334155; background: #f8fafc; border-radius: 0 8px 8px 0;
+  }
+  .pb-quote cite { display: block; margin-top: 8px; font-style: normal; font-size: 12.5px; color: #64748b; font-family: var(--font-ui); }
+  .pb-table {
+    width: 100%; border-collapse: collapse; margin: 18px 0; font-family: var(--font-ui); font-size: 14px; color: #0f172a;
+  }
+  .pb-table th {
+    background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left;
+    padding: 10px 12px; border: 1px solid #cbd5e1;
+  }
+  .pb-table td {
+    padding: 9px 12px; border: 1px solid #cbd5e1; color: #1e293b; background: #ffffff;
+  }
+  .pb-divider {
+    text-align: center; color: #7c3aed; letter-spacing: 12px; margin: 24px 0;
+    font-size: 14px; user-select: none;
+  }
+  .pb-verse {
+    background: #fffbeb; border-left: 4px solid #d97706; border-radius: 0 8px 8px 0;
+    padding: 14px 18px; margin: 18px 0; color: #451a03; font-size: 16.5px; font-weight: 600;
+  }
+  .pb-figure {
+    margin: 20px 0; text-align: center; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;
+  }
+  .pb-figure img { max-width: 100%; max-height: 360px; border-radius: 6px; display: block; margin: 0 auto 8px; }
+  .pb-figure figcaption { font-family: var(--font-ui); font-size: 12px; color: #64748b; }
+  .pb-author {
+    margin-top: 28px; padding: 16px 18px; border-radius: 10px;
+    background: #f8fafc; border: 1px solid #e2e8f0; font-family: var(--font-ui); font-size: 13.5px; color: #334155;
+  }
+  .pb-author strong { color: #0f172a; font-size: 14px; display: block; margin-bottom: 4px; }
+  .pb-pagebreak {
+    border: none; border-top: 2px dashed #cbd5e1; margin: 28px 0; page-break-after: always;
+  }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; padding: 9px 14px; border-radius: 999px;
+    background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 600;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); opacity: 0; transform: translateY(8px);
+    transition: all 0.2s; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media print {
+    .topbar, .sidebar, .toast { display: none !important; }
+    .canvas-wrap { padding: 0; background: #fff; overflow: visible; }
+    .book-page { box-shadow: none; max-width: 100% !important; padding: 18mm !important; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Clean Global Publishing Toolbar -->
+  <div class="topbar">
+    <div class="tb-group">
+      <span class="brand-pill"><span class="brand-dot"></span>Prism eBook Studio</span>
+      <button class="btn icon-btn" title="Heading 1" onclick="fmtBlock('H1')">H1</button>
+      <button class="btn icon-btn" title="Heading 2" onclick="fmtBlock('H2')">H2</button>
+      <button class="btn icon-btn" title="Body Paragraph" onclick="fmtBlock('P')">P</button>
+      <span class="tb-sep"></span>
+      <button class="btn icon-btn" title="Bold" onclick="cmd('bold')"><b>B</b></button>
+      <button class="btn icon-btn" title="Italic" onclick="cmd('italic')"><i>I</i></button>
+      <button class="btn icon-btn" title="Underline" onclick="cmd('underline')"><u>U</u></button>
+      <span class="tb-sep"></span>
+      <button class="btn icon-btn" title="Align Left" onclick="cmd('justifyLeft')">&#8676;</button>
+      <button class="btn icon-btn" title="Align Center" onclick="cmd('justifyCenter')">&#8596;</button>
+      <button class="btn icon-btn" title="Justify" onclick="cmd('justifyFull')">&#9776;</button>
+      <button class="btn icon-btn" title="Bullet List" onclick="cmd('insertUnorderedList')">&#8226; List</button>
+      <button class="btn icon-btn" title="Numbered List" onclick="cmd('insertOrderedList')">1. List</button>
+      <span class="tb-sep"></span>
+      <button class="btn" title="Insert Local Image" onclick="document.getElementById('imgPicker').click()">+ Image</button>
+      <input type="file" id="imgPicker" accept="image/*" style="display:none">
+    </div>
+    <div class="tb-group">
+      <span class="stat-pill" id="wordStat">0 words · 1 min read</span>
+      <select class="sel" id="pageSize" title="Book Trim Size">
+        <option value="size-trade">6×9 Trade Book</option>
+        <option value="size-a5">A5 Novel</option>
+        <option value="size-a4">A4 Manual / Guide</option>
+      </select>
+      <button class="btn" onclick="window.print()">Print / PDF</button>
+      <button class="btn" id="btnExportMd">Export .md</button>
+      <button class="btn primary" id="btnExportHtml">Export eBook (.html)</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sb-tabs">
+        <button class="sb-tab active" data-tab="chapters">Chapters</button>
+        <button class="sb-tab" data-tab="templates">Templates</button>
+        <button class="sb-tab" data-tab="blocks">Blocks</button>
+      </div>
+
+      <!-- TAB 1: CHAPTERS & BOOK METADATA -->
+      <div class="sb-pane active" id="pane-chapters">
+        <div>
+          <label class="field-label">Book Title</label>
+          <input type="text" class="inp" id="bookTitle" placeholder="Enter book title">
+        </div>
+        <div>
+          <label class="field-label">Author / Publisher</label>
+          <input type="text" class="inp" id="bookAuthor" placeholder="Author name">
+        </div>
+        <div class="chap-header">
+          <span class="field-label" style="margin:0;">Chapters</span>
+          <div style="display:flex;gap:5px;">
+            <button class="btn" id="btnAddChap" style="height:26px;font-size:11px;">+ Chapter</button>
+            <button class="btn" id="btnNewBook" title="Start blank book" style="height:26px;font-size:11px;">Reset</button>
+          </div>
+        </div>
+        <div class="chap-list" id="chapList"></div>
+      </div>
+
+      <!-- TAB 2: GLOBAL BOOK TEMPLATES -->
+      <div class="sb-pane" id="pane-templates">
+        <span class="field-label">Start Chapter From Template</span>
+        <div class="sb-card" data-tpl="business">
+          <div class="sb-card-top"><span class="sb-card-title">Non-Fiction &amp; Business</span><span class="sb-card-tag">Global</span></div>
+          <div class="sb-card-desc">Executive intro, key insight callout, structured headings, and action checklist.</div>
+        </div>
+        <div class="sb-card" data-tpl="novel">
+          <div class="sb-card-top"><span class="sb-card-title">Fiction &amp; Literary Novel</span><span class="sb-card-tag">Classic</span></div>
+          <div class="sb-card-desc">Clean chapter header, opening epigraph quote, flowing prose, and scene divider.</div>
+        </div>
+        <div class="sb-card" data-tpl="guide">
+          <div class="sb-card-top"><span class="sb-card-title">Technical Handbook / Guide</span><span class="sb-card-tag">Pro</span></div>
+          <div class="sb-card-desc">Overview, step-by-step instructions, reference comparison table, and pro tip box.</div>
+        </div>
+        <div class="sb-card" data-tpl="visual">
+          <div class="sb-card-top"><span class="sb-card-title">Illustrated Visual Book</span><span class="sb-card-tag">Media</span></div>
+          <div class="sb-card-desc">Full-width illustration frame with caption paired with clean storytelling copy.</div>
+        </div>
+        <div class="sb-card" data-tpl="poetry">
+          <div class="sb-card-top"><span class="sb-card-title">Poetry, Verse &amp; Commentary</span><span class="sb-card-tag">Heritage</span></div>
+          <div class="sb-card-desc">Highlighted verse / shloka box, word-by-word glossary table, and commentary section.</div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MODULAR PUBLISHING BLOCKS -->
+      <div class="sb-pane" id="pane-blocks">
+        <span class="field-label">Click to Insert Block at Cursor</span>
+        <div class="sb-card" data-block="callout">
+          <div class="sb-card-top"><span class="sb-card-title">Key Insight Callout</span><span class="sb-card-tag">Box</span></div>
+          <div class="sb-card-desc">Highlighted summary or takeaway panel with Prism violet accent.</div>
+        </div>
+        <div class="sb-card" data-block="quote">
+          <div class="sb-card-top"><span class="sb-card-title">Editorial Pull Quote</span><span class="sb-card-tag">Quote</span></div>
+          <div class="sb-card-desc">Styled italic quote block with author attribution line.</div>
+        </div>
+        <div class="sb-card" data-block="table">
+          <div class="sb-card-top"><span class="sb-card-title">2-Column Glossary / Spec Table</span><span class="sb-card-tag">Table</span></div>
+          <div class="sb-card-desc">Clean bordered table for definitions, comparisons, or translations.</div>
+        </div>
+        <div class="sb-card" data-block="divider">
+          <div class="sb-card-top"><span class="sb-card-title">Scene Divider (&#10022; &#10022; &#10022;)</span><span class="sb-card-tag">Break</span></div>
+          <div class="sb-card-desc">Centered ornamental section break for books and essays.</div>
+        </div>
+        <div class="sb-card" data-block="verse">
+          <div class="sb-card-top"><span class="sb-card-title">Verse / Shloka Highlight</span><span class="sb-card-tag">Verse</span></div>
+          <div class="sb-card-desc">Warm parchment verse box for poetry, lyrics, or classical scriptures.</div>
+        </div>
+        <div class="sb-card" data-block="author">
+          <div class="sb-card-top"><span class="sb-card-title">About the Author Card</span><span class="sb-card-tag">Bio</span></div>
+          <div class="sb-card-desc">Clean closing bio card for the end of your eBook.</div>
+        </div>
+        <div class="sb-card" data-block="pagebreak">
+          <div class="sb-card-top"><span class="sb-card-title">Print Page Break</span><span class="sb-card-tag">Print</span></div>
+          <div class="sb-card-desc">Forces a clean new page when exporting to PDF or printing.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Book Publishing Page -->
+    <main class="canvas-wrap">
+      <div class="book-page size-trade" id="bookPage">
+        <div class="page-running-head">
+          <span id="runTitle">Untitled Book</span>
+          <span id="runChap">Chapter 1</span>
+        </div>
+        <div id="editor" contenteditable="true" spellcheck="true"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast">Saved</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'prism_ebook_studio_v2';
+  var DEFAULT_BOOK = {
+    title: 'Untitled Book',
+    author: 'Author Name',
+    pageSize: 'size-trade',
+    activeId: 'ch1',
+    chapters: [
+      {
+        id: 'ch1',
+        title: 'Chapter 1 — Introduction',
+        html:
+          '<h1>Chapter 1 — Introduction</h1>' +
+          '<p>Start writing your book here. Use the <strong>Templates</strong> tab on the left for instant global book layouts, or insert callouts, pull quotes, tables, images, and verse blocks from the <strong>Blocks</strong> tab.</p>' +
+          '<div class="pb-callout"><strong>Key Takeaway</strong>Your work saves automatically offline. Export anytime as a print-ready PDF, standalone HTML eBook, or clean Markdown.</div>' +
+          '<h2>Section Overview</h2>' +
+          '<p>Keep paragraphs clear and focused. You can switch between 6&times;9 Trade Book, A5 Novel, and A4 Manual trim sizes in the top bar.</p>'
+      }
+    ]
+  };
+
+  var TEMPLATES = {
+    business:
+      '<h1>Chapter Title — Executive Insights</h1>' +
+      '<p>Open with the core problem your reader wants to solve and why it matters right now.</p>' +
+      '<div class="pb-callout"><strong>Executive Summary</strong>Summarize the three main outcomes readers will gain from this chapter.</div>' +
+      '<h2>1. Core Framework</h2>' +
+      '<p>Explain your methodology clearly with real-world examples and measurable results.</p>' +
+      '<h2>2. Action Plan</h2>' +
+      '<ul><li>Define your immediate first milestone.</li><li>Review key metrics weekly.</li><li>Document lessons learned for the next cycle.</li></ul>',
+    novel:
+      '<h1>Chapter One</h1>' +
+      '<div class="pb-quote">&ldquo;Every great journey begins with a single quiet decision made before dawn.&rdquo;<cite>&mdash; Epigraph</cite></div>' +
+      '<p>The rain had softened to a silver mist by the time the harbor bells rang across the bay. She folded the letter once, slipped it into her coat pocket, and stepped onto the stone quay.</p>' +
+      '<div class="pb-divider">&#10022; &#10022; &#10022;</div>' +
+      '<p>Continue your next scene here with clean literary spacing...</p>',
+    guide:
+      '<h1>Module 1 — Quick-Start Handbook</h1>' +
+      '<p>This guide walks through setup, configuration, and verification in plain steps.</p>' +
+      '<h2>Step-by-Step Procedure</h2>' +
+      '<ol><li>Prepare your workspace and verify prerequisites.</li><li>Configure the core parameters listed below.</li><li>Run a final validation check before publishing.</li></ol>' +
+      '<table class="pb-table"><thead><tr><th>Parameter</th><th>Recommended Value</th></tr></thead><tbody><tr><td>Format</td><td>PDF / HTML eBook</td></tr><tr><td>Trim Size</td><td>6&times;9 Trade or A4</td></tr></tbody></table>',
+    visual:
+      '<h1>Visual Story Chapter</h1>' +
+      '<div class="pb-figure"><p style="padding:28px;color:#64748b;margin:0;">Click <strong>+ Image</strong> in the top toolbar to insert your illustration here.</p><figcaption>Figure 1.1 — Add your descriptive caption here</figcaption></div>' +
+      '<p>Pair each illustration with concise, engaging narrative text below.</p>',
+    poetry:
+      '<h1>Verse 1 — Title</h1>' +
+      '<div class="pb-verse">Enter your original verse, poem, or classical shloka here...</div>' +
+      '<table class="pb-table"><thead><tr><th>Term / Phrase</th><th>Meaning &amp; Notes</th></tr></thead><tbody><tr><td>Word 1</td><td>Clear translation or explanation</td></tr><tr><td>Word 2</td><td>Contextual meaning</td></tr></tbody></table>' +
+      '<h2>Commentary</h2>' +
+      '<p>Write your interpretation, cultural background, or reflection here...</p>'
+  };
+
+  var BLOCKS = {
+    callout: '<div class="pb-callout"><strong>Key Insight</strong>Highlight an important takeaway, tip, or summary for your readers.</div><p></p>',
+    quote: '<div class="pb-quote">&ldquo;Insert a memorable quote or reader highlight here.&rdquo;<cite>&mdash; Attribution</cite></div><p></p>',
+    table: '<table class="pb-table"><thead><tr><th>Term / Topic</th><th>Description</th></tr></thead><tbody><tr><td>Item 1</td><td>Details here</td></tr><tr><td>Item 2</td><td>Details here</td></tr></tbody></table><p></p>',
+    divider: '<div class="pb-divider">&#10022; &#10022; &#10022;</div><p></p>',
+    verse: '<div class="pb-verse">Enter verse, poetry, or shloka lines here...</div><p></p>',
+    author: '<div class="pb-author"><strong>About the Author</strong>Write a brief biography, credentials, and website or publication note here.</div><p></p>',
+    pagebreak: '<hr class="pb-pagebreak"><p></p>'
+  };
+
+  var book;
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    book = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_BOOK));
+  } catch (e) {
+    book = JSON.parse(JSON.stringify(DEFAULT_BOOK));
+  }
+  if (!book || !book.chapters || !book.chapters.length) {
+    book = JSON.parse(JSON.stringify(DEFAULT_BOOK));
+  }
+
+  var editor = document.getElementById('editor');
+  var bookTitle = document.getElementById('bookTitle');
+  var bookAuthor = document.getElementById('bookAuthor');
+  var chapList = document.getElementById('chapList');
+  var pageSize = document.getElementById('pageSize');
+  var bookPage = document.getElementById('bookPage');
+  var runTitle = document.getElementById('runTitle');
+  var runChap = document.getElementById('runChap');
+  var wordStat = document.getElementById('wordStat');
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+
+  function getActive() {
+    for (var i = 0; i < book.chapters.length; i++) {
+      if (book.chapters[i].id === book.activeId) return book.chapters[i];
+    }
+    book.activeId = book.chapters[0].id;
+    return book.chapters[0];
+  }
+
+  function saveState() {
+    var ch = getActive();
+    ch.html = editor.innerHTML;
+    var h1 = editor.querySelector('h1');
+    if (h1 && h1.textContent.trim()) {
+      ch.title = h1.textContent.trim().slice(0, 64);
+    }
+    book.title = bookTitle.value || 'Untitled Book';
+    book.author = bookAuthor.value || 'Author Name';
+    book.pageSize = pageSize.value;
+    runTitle.textContent = book.title;
+    runChap.textContent = ch.title;
+    updateWordStats();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(book)); } catch (e) {}
+  }
+
+  function updateWordStats() {
+    var text = (editor.innerText || '').trim();
+    var words = text ? text.split(/\s+/).length : 0;
+    var mins = Math.max(1, Math.round(words / 220));
+    wordStat.textContent = words + ' words · ' + mins + ' min read';
+  }
+
+  function renderChapters() {
+    chapList.innerHTML = '';
+    book.chapters.forEach(function (ch, idx) {
+      var item = document.createElement('div');
+      item.className = 'chap-item' + (ch.id === book.activeId ? ' active' : '');
+      var name = document.createElement('span');
+      name.className = 'chap-name';
+      name.textContent = (idx + 1) + '. ' + ch.title;
+      item.appendChild(name);
+
+      if (book.chapters.length > 1) {
+        var del = document.createElement('button');
+        del.className = 'chap-del';
+        del.title = 'Delete chapter';
+        del.innerHTML = '&times;';
+        del.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          book.chapters = book.chapters.filter(function (c) { return c.id !== ch.id; });
+          if (book.activeId === ch.id) book.activeId = book.chapters[0].id;
+          loadActive();
+          renderChapters();
+          saveState();
+          toast('Chapter removed');
+        });
+        item.appendChild(del);
+      }
+
+      item.addEventListener('click', function () {
+        saveState();
+        book.activeId = ch.id;
+        loadActive();
+        renderChapters();
+      });
+      chapList.appendChild(item);
+    });
+  }
+
+  function loadActive() {
+    var ch = getActive();
+    bookTitle.value = book.title;
+    bookAuthor.value = book.author;
+    pageSize.value = book.pageSize || 'size-trade';
+    bookPage.className = 'book-page ' + pageSize.value;
+    editor.innerHTML = ch.html;
+    runTitle.textContent = book.title;
+    runChap.textContent = ch.title;
+    updateWordStats();
+  }
+
+  window.cmd = function (c) {
+    editor.focus();
+    document.execCommand(c, false, null);
+    saveState();
+  };
+
+  window.fmtBlock = function (tag) {
+    editor.focus();
+    document.execCommand('formatBlock', false, '<' + tag + '>');
+    saveState();
+    renderChapters();
+  };
+
+  function insertHtml(html) {
+    editor.focus();
+    if (!document.execCommand('insertHTML', false, html)) {
+      editor.insertAdjacentHTML('beforeend', html);
+    }
+    saveState();
+    renderChapters();
+  }
+
+  // Sidebar Tabs
+  document.querySelectorAll('.sb-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.sb-tab').forEach(function (t) { t.classList.remove('active'); });
+      document.querySelectorAll('.sb-pane').forEach(function (p) { p.classList.remove('active'); });
+      tab.classList.add('active');
+      document.getElementById('pane-' + tab.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+
+  // Templates
+  document.querySelectorAll('[data-tpl]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var key = card.getAttribute('data-tpl');
+      if (!TEMPLATES[key]) return;
+      var ch = getActive();
+      ch.html = TEMPLATES[key];
+      editor.innerHTML = ch.html;
+      saveState();
+      renderChapters();
+      toast('Template applied to current chapter');
+    });
+  });
+
+  // Blocks
+  document.querySelectorAll('[data-block]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var key = card.getAttribute('data-block');
+      if (!BLOCKS[key]) return;
+      insertHtml(BLOCKS[key]);
+      toast('Block inserted');
+    });
+  });
+
+  // Add Chapter
+  document.getElementById('btnAddChap').addEventListener('click', function () {
+    saveState();
+    var num = book.chapters.length + 1;
+    var id = 'ch' + Date.now();
+    book.chapters.push({
+      id: id,
+      title: 'Chapter ' + num + ' — Untitled',
+      html: '<h1>Chapter ' + num + ' — Untitled</h1><p>Write your chapter here...</p>'
+    });
+    book.activeId = id;
+    loadActive();
+    renderChapters();
+    saveState();
+    toast('Chapter ' + num + ' added');
+  });
+
+  // Reset Book
+  document.getElementById('btnNewBook').addEventListener('click', function () {
+    if (!confirm('Reset to a fresh blank book?')) return;
+    book = JSON.parse(JSON.stringify(DEFAULT_BOOK));
+    loadActive();
+    renderChapters();
+    saveState();
+    toast('Started new book');
+  });
+
+  // Image Picker
+  document.getElementById('imgPicker').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      insertHtml(
+        '<figure class="pb-figure"><img src="' + reader.result + '" alt="Illustration">' +
+        '<figcaption>' + file.name.replace(/\.[^.]+$/, '') + '</figcaption></figure><p></p>'
+      );
+      toast('Image inserted');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  // Export Standalone HTML eBook
+  document.getElementById('btnExportHtml').addEventListener('click', function () {
+    saveState();
+    var toc = book.chapters.map(function (c, i) {
+      return '<li><a href="#chap-' + i + '">' + c.title + '</a></li>';
+    }).join('');
+    var body = book.chapters.map(function (c, i) {
+      return '<section id="chap-' + i + '" class="chapter">' + c.html + '</section>';
+    }).join('');
+    var out =
+      '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' + book.title + '</title>' +
+      '<style>body{font-family:Georgia,serif;max-width:740px;margin:40px auto;padding:0 24px;line-height:1.75;color:#0f172a;}' +
+      'header{text-align:center;border-bottom:2px solid #7c3aed;padding-bottom:24px;margin-bottom:32px;}' +
+      'h1{color:#0f172a;border-bottom:2px solid #7c3aed;padding-bottom:8px;}' +
+      '.pb-callout{background:#f5f3ff;border-left:4px solid #7c3aed;padding:14px 18px;margin:18px 0;font-family:system-ui,sans-serif;}' +
+      '.pb-quote{border-left:3px solid #0ea5e9;padding:10px 18px;font-style:italic;background:#f8fafc;}' +
+      '.pb-table{width:100%;border-collapse:collapse;margin:16px 0;}.pb-table th,.pb-table td{border:1px solid #cbd5e1;padding:8px 10px;}' +
+      '.pb-verse{background:#fffbeb;border-left:4px solid #d97706;padding:14px 18px;margin:18px 0;font-weight:600;}' +
+      '.pb-divider{text-align:center;color:#7c3aed;letter-spacing:12px;margin:24px 0;}' +
+      '.chapter{margin-bottom:48px;page-break-after:always;}</style></head><body>' +
+      '<header><h1>' + book.title + '</h1><p style="color:#64748b;">' + book.author + '</p></header>' +
+      '<nav><h3>Table of Contents</h3><ol>' + toc + '</ol></nav>' + body + '</body></html>';
+    var blob = new Blob([out], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (book.title || 'Prism_eBook').replace(/[^a-z0-9]+/gi, '_') + '.html';
+    a.click();
+    toast('Exported standalone eBook (.html)');
+  });
+
+  // Export Markdown (.md)
+  document.getElementById('btnExportMd').addEventListener('click', function () {
+    saveState();
+    var md = '# ' + book.title + '\n\n*By ' + book.author + '*\n\n---\n\n';
+    book.chapters.forEach(function (c) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = c.html;
+      md += '## ' + c.title + '\n\n' + (tmp.innerText || '').trim() + '\n\n---\n\n';
+    });
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (book.title || 'Prism_eBook').replace(/[^a-z0-9]+/gi, '_') + '.md';
+    a.click();
+    toast('Exported Markdown (.md)');
+  });
+
+  editor.addEventListener('input', function () { saveState(); renderChapters(); });
+  bookTitle.addEventListener('input', saveState);
+  bookAuthor.addEventListener('input', saveState);
+  pageSize.addEventListener('change', function () {
+    bookPage.className = 'book-page ' + pageSize.value;
+    saveState();
+  });
+
+  loadActive();
+  renderChapters();
+})();
+</script>
+<script>
+(function syncPrismTheme(){
+  function apply(){
+    try {
+      var isDark = !!(window.parent && window.parent.document && window.parent.document.body && window.parent.document.body.classList.contains('theme-type-dark'));
+      document.body.classList.toggle('prism-dark', isDark);
+    } catch(e) {}
+  }
+  apply();
+  setInterval(apply, 900);
+})();
+</script>
+</body>
+</html>

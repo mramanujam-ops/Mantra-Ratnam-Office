@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism LipiSlides — Offline Indic &amp; English Presentation Maker</title>
+<style>
+  :root {
+    --bg-app: #eef2f7;
+    --bg-surface: #ffffff;
+    --bg-toolbar: #f5f7fb;
+    --bg-hover: #e2e8f0;
+    --bg-active: #dbeafe;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-color: #cbd5e1;
+    --border-light: #e2e8f0;
+    --accent: #f59e0b;
+    --accent-strong: #d97706;
+    --accent-blue: #2563eb;
+    --indic-on-bg: #dcfce7;
+    --indic-on-text: #166534;
+    --indic-on-border: #86efac;
+    --indic-off-bg: #f1f5f9;
+    --indic-off-text: #475569;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 6px 18px rgba(0,0,0,0.1);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.18);
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-indic: "Noto Sans Telugu", "Lohit Telugu", "Gautami", "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", system-ui, sans-serif;
+  }
+
+  body.dark-ui {
+    --bg-app: #0f172a;
+    --bg-surface: #1e293b;
+    --bg-toolbar: #162032;
+    --bg-hover: #334155;
+    --bg-active: #1d4ed8;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --border-light: #273449;
+    --indic-on-bg: #064e3b;
+    --indic-on-text: #a7f3d0;
+    --indic-on-border: #059669;
+    --indic-off-bg: #334155;
+    --indic-off-text: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: var(--font-ui); background: var(--bg-app); color: var(--text-primary);
+    overflow: hidden;
+  }
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100%; }
+
+  /* Header */
+  .top-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 12px; background: var(--bg-surface); border-bottom: 1px solid var(--border-light);
+    gap: 8px; flex-shrink: 0; z-index: 25;
+  }
+  .header-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+  .logo-badge {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #ffffff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 17px; flex-shrink: 0; box-shadow: var(--shadow-sm);
+    font-family: var(--font-indic);
+  }
+  .title-block { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .deck-title-input {
+    font-size: 15px; font-weight: 600; color: var(--text-primary); background: transparent;
+    border: 1px solid transparent; border-radius: 5px; padding: 2px 6px;
+    width: 100%; max-width: 300px; outline: none; font-family: var(--font-indic);
+  }
+  .deck-title-input:hover { border-color: var(--border-color); }
+  .deck-title-input:focus { border-color: var(--accent-blue); background: var(--bg-surface); }
+  .meta-row { display: flex; align-items: center; gap: 8px; padding-left: 6px; font-size: 11px; color: var(--text-muted); }
+  .save-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; margin-right: 4px; }
+  .header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 5px 10px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: var(--text-primary); font-size: 12px; font-weight: 500;
+    cursor: pointer; white-space: nowrap; transition: background 0.12s, border-color 0.12s;
+    font-family: var(--font-ui);
+  }
+  .btn:hover { background: var(--bg-hover); }
+  .btn-outline { border-color: var(--border-color); background: var(--bg-surface); }
+  .btn-primary { background: var(--accent-blue); color: #ffffff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-present { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; font-weight: 600; }
+  .btn-present:hover { filter: brightness(1.06); }
+  .btn-icon { padding: 5px; min-width: 29px; height: 29px; }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+  .btn svg, .tb-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* Toolbars */
+  .toolbar-row {
+    display: flex; align-items: center; gap: 3px; padding: 5px 10px;
+    background: var(--bg-toolbar); border-bottom: 1px solid var(--border-light);
+    overflow-x: auto; flex-shrink: 0; scrollbar-width: thin;
+  }
+  .indic-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 10px; background: var(--bg-surface); border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0; flex-wrap: wrap; z-index: 15;
+  }
+  .indic-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .indic-toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    border: 1.5px solid var(--indic-on-border); background: var(--indic-on-bg); color: var(--indic-on-text);
+    font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-indic);
+  }
+  .indic-toggle-btn.off { border-color: var(--border-color); background: var(--indic-off-bg); color: var(--indic-off-text); }
+  .status-pill { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+  .indic-toggle-btn.off .status-pill { background: #94a3b8; }
+
+  .tb-sep { width: 1px; height: 19px; background: var(--border-color); margin: 0 4px; flex-shrink: 0; }
+  .tb-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-width: 27px; height: 27px; padding: 0 6px; border-radius: 5px; border: none;
+    background: transparent; color: var(--text-primary); font-size: 12px; cursor: pointer; flex-shrink: 0;
+  }
+  .tb-btn:hover { background: var(--bg-hover); }
+  .tb-btn.active { background: var(--bg-active); color: var(--accent-blue); font-weight: 700; }
+  .tb-select {
+    height: 27px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--border-color);
+    background: var(--bg-surface); color: var(--text-primary); font-size: 11.5px; cursor: pointer; outline: none; flex-shrink: 0;
+  }
+  .tb-color-wrap { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; }
+  .tb-color-wrap input[type="color"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .color-bar { width: 14px; height: 3px; border-radius: 2px; margin-top: 1px; display: block; }
+
+  /* Workspace 3-Pane */
+  .workspace { display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+
+  /* Left Slide Filmstrip */
+  .filmstrip {
+    width: 205px; background: var(--bg-surface); border-right: 1px solid var(--border-light);
+    display: flex; flex-direction: column; flex-shrink: 0; z-index: 12;
+  }
+  .filmstrip-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-bottom: 1px solid var(--border-light); font-size: 12px; font-weight: 600;
+  }
+  .filmstrip-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .thumb-row { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
+  .thumb-num { font-size: 11px; color: var(--text-muted); width: 16px; text-align: right; padding-top: 4px; font-weight: 600; }
+  .thumb-card {
+    flex: 1; position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden;
+    border: 2px solid var(--border-color); background: #ffffff; box-shadow: var(--shadow-sm);
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  .thumb-row.active .thumb-card { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(245,158,11,0.3); }
+  .thumb-preview {
+    position: absolute; top: 0; left: 0; width: 960px; height: 540px;
+    transform-origin: top left; pointer-events: none; overflow: hidden;
+  }
+  .thumb-actions {
+    position: absolute; top: 3px; right: 3px; display: none; gap: 2px; z-index: 5;
+  }
+  .thumb-card:hover .thumb-actions { display: flex; }
+  .thumb-act-btn {
+    border: none; background: rgba(15,23,42,0.75); color: #ffffff;
+    font-size: 10px; padding: 2px 5px; border-radius: 4px; cursor: pointer;
+  }
+  .thumb-act-btn:hover { background: var(--accent-blue); }
+
+  /* Center Stage + Notes */
+  .stage-column { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .stage-scroll {
+    flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
+    padding: 24px; position: relative;
+  }
+  .slide-canvas-wrapper { position: relative; flex-shrink: 0; }
+  .slide-stage {
+    position: relative; width: 960px; height: 540px;
+    background: #ffffff; border-radius: 4px; box-shadow: var(--shadow-lg);
+    overflow: hidden; transform-origin: center center; user-select: none;
+  }
+  .slide-stage.ratio-4x3 { width: 800px; height: 600px; }
+  .slide-stage.ratio-9x16 { width: 405px; height: 720px; }
+
+  /* Patterns */
+  .pat-dots { background-image: radial-gradient(rgba(148,163,184,0.35) 1.5px, transparent 1.5px); background-size: 20px 20px; }
+  .pat-grid { background-image: linear-gradient(to right, rgba(148,163,184,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.2) 1px, transparent 1px); background-size: 24px 24px; }
+  .pat-comic { background-image: radial-gradient(rgba(17,24,39,0.14) 1.5px, transparent 1.5px); background-size: 12px 12px; }
+  .pat-lined { background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 29px, rgba(148,163,184,0.25) 29px, rgba(148,163,184,0.25) 30px); }
+
+  /* Slide Elements */
+  .slide-el {
+    position: absolute; cursor: move; box-sizing: border-box;
+    border: 1.5px solid transparent; transition: box-shadow 0.1s;
+  }
+  .slide-el:hover { border-color: rgba(37,99,235,0.45); }
+  .slide-el.selected { border: 1.5px solid var(--accent-blue); }
+  .slide-el-inner {
+    width: 100%; height: 100%; outline: none; overflow: hidden;
+    font-family: var(--font-indic); word-wrap: break-word; line-height: 1.35;
+  }
+  .slide-el-inner[contenteditable="true"] { cursor: text; user-select: text; }
+  .slide-el img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
+  .slide-el table { width: 100%; height: 100%; border-collapse: collapse; font-family: var(--font-indic); }
+  .slide-el td, .slide-el th { border: 1px solid rgba(100,116,139,0.45); padding: 6px 8px; }
+  .slide-el th { background: rgba(37,99,235,0.12); font-weight: 700; }
+
+  .resize-handle {
+    position: absolute; width: 10px; height: 10px; background: #ffffff;
+    border: 2px solid var(--accent-blue); border-radius: 2px; display: none; z-index: 10;
+  }
+  .slide-el.selected .resize-handle { display: block; }
+  .rh-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+  .rh-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+  .rh-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+  .rh-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+  .rh-e  { top: calc(50% - 5px); right: -5px; cursor: ew-resize; }
+  .rh-s  { bottom: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+
+  /* Snap Guides */
+  .snap-guide-v, .snap-guide-h { position: absolute; pointer-events: none; display: none; z-index: 90; }
+  .snap-guide-v { top: 0; bottom: 0; left: 50%; width: 1px; border-left: 1px dashed #ef4444; }
+  .snap-guide-h { left: 0; right: 0; top: 50%; height: 1px; border-top: 1px dashed #ef4444; }
+
+  /* Speaker Notes */
+  .notes-bar {
+    height: 82px; background: var(--bg-surface); border-top: 1px solid var(--border-light);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  .notes-bar.collapsed { height: 26px; }
+  .notes-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 12px; font-size: 11px; font-weight: 600; color: var(--text-muted);
+    background: var(--bg-toolbar); border-bottom: 1px solid var(--border-light); cursor: pointer;
+  }
+  .notes-input {
+    flex: 1; width: 100%; border: none; outline: none; resize: none;
+    padding: 6px 12px; background: var(--bg-surface); color: var(--text-primary);
+    font-family: var(--font-indic); font-size: 13px;
+  }
+  .notes-bar.collapsed .notes-input { display: none; }
+
+  /* Right Inspector Panel */
+  .right-panel {
+    width: 278px; background: var(--bg-surface); border-left: 1px solid var(--border-light);
+    display: flex; flex-direction: column; flex-shrink: 0; z-index: 12;
+  }
+  .right-panel.hidden { display: none; }
+  .panel-tabs { display: flex; border-bottom: 1px solid var(--border-light); }
+  .panel-tab {
+    flex: 1; padding: 8px 4px; border: none; background: transparent; color: var(--text-muted);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  .panel-tab.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+  .panel-body { flex: 1; overflow-y: auto; padding: 10px 12px 24px; font-size: 12px; }
+  .sec-title {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); font-weight: 700; margin: 11px 0 6px;
+  }
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .theme-card {
+    border: 2px solid var(--border-light); border-radius: 8px; overflow: hidden;
+    cursor: pointer; background: var(--bg-app); transition: border-color 0.12s, transform 0.1s;
+    text-align: left; padding: 0;
+  }
+  .theme-card:hover { border-color: var(--accent-blue); transform: translateY(-1px); }
+  .theme-swatch {
+    height: 48px; padding: 7px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .theme-label { padding: 5px 7px; font-size: 11px; font-weight: 600; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center; }
+
+  .cs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .cs-chip {
+    display: flex; flex-direction: column; align-items: center; padding: 5px 4px;
+    border-radius: 6px; border: 1px solid var(--border-light); background: var(--bg-app); cursor: pointer;
+  }
+  .cs-chip:hover { border-color: var(--accent-blue); background: var(--bg-active); }
+  .cs-glyph { font-size: 16px; font-family: var(--font-indic); font-weight: 600; color: var(--text-primary); }
+  .cs-key { font-size: 9.5px; color: var(--text-muted); font-family: monospace; }
+
+  .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sticker-btn {
+    display: flex; flex-direction: column; align-items: center; padding: 7px 4px;
+    border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-app);
+    cursor: pointer; gap: 3px; font-size: 10px; color: var(--text-secondary);
+  }
+  .sticker-btn:hover { border-color: var(--accent-blue); background: var(--bg-active); }
+
+  /* Floating Phonetic Popup */
+  .suggest-popup {
+    position: fixed; display: none; background: var(--bg-surface); border: 1px solid var(--border-color);
+    border-radius: 10px; box-shadow: var(--shadow-lg); padding: 5px; z-index: 250; min-width: 195px;
+  }
+  .suggest-popup.visible { display: block; }
+  .suggest-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 6px 5px; font-size: 10.5px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border-light); margin-bottom: 4px;
+  }
+  .suggest-raw { font-family: monospace; font-weight: 700; color: var(--accent-blue); font-size: 12px; }
+  .suggest-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .suggest-item {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 6px;
+    border: 1px solid transparent; background: var(--bg-app); color: var(--text-primary);
+    font-family: var(--font-indic); font-size: 15px; cursor: pointer;
+  }
+  .suggest-item:hover, .suggest-item.active { background: var(--accent-blue); color: #ffffff; }
+  .suggest-item .idx { font-size: 10px; font-family: monospace; opacity: 0.75; }
+
+  /* Virtual Keyboard Dock */
+  .vkb-dock {
+    display: none; flex-direction: column; background: var(--bg-surface);
+    border-top: 2px solid var(--border-color); padding: 7px 12px 9px;
+    flex-shrink: 0; max-height: 210px; overflow-y: auto; z-index: 18;
+  }
+  .vkb-dock.open { display: flex; }
+  .vkb-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .vkb-key {
+    min-width: 36px; height: 34px; padding: 0 6px; border-radius: 6px;
+    border: 1px solid var(--border-color); background: var(--bg-app); color: var(--text-primary);
+    font-family: var(--font-indic); font-size: 15px; cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  }
+  .vkb-key:hover { background: var(--bg-active); border-color: var(--accent-blue); }
+  .vkb-key small { font-size: 8.5px; font-family: monospace; color: var(--text-muted); margin-top: 2px; }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 12px; background: var(--bg-toolbar); border-top: 1px solid var(--border-light);
+    font-size: 11px; color: var(--text-secondary); flex-shrink: 0;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.52);
+    display: none; align-items: center; justify-content: center; z-index: 300; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--bg-surface); color: var(--text-primary); border-radius: 12px;
+    width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg); overflow: hidden; border: 1px solid var(--border-light);
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid var(--border-light); font-weight: 700; font-size: 14.5px;
+  }
+  .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; font-size: 12.5px; }
+  .modal-footer {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    padding: 10px 16px; border-top: 1px solid var(--border-light); background: var(--bg-app);
+  }
+  .form-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+  .form-input, .form-textarea {
+    width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border-color);
+    background: var(--bg-surface); color: var(--text-primary); font-size: 12.5px; font-family: var(--font-indic);
+  }
+  .form-textarea { min-height: 95px; resize: vertical; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  /* Dropdown */
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-menu {
+    position: absolute; right: 0; top: calc(100% + 4px); background: var(--bg-surface);
+    border: 1px solid var(--border-color); border-radius: 9px; box-shadow: var(--shadow-lg);
+    min-width: 220px; padding: 5px; display: none; z-index: 80;
+  }
+  .dropdown-menu.open { display: block; }
+  .dd-item {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    text-align: left; padding: 7px 10px; border: none; border-radius: 6px;
+    background: transparent; color: var(--text-primary); font-size: 12px; cursor: pointer;
+  }
+  .dd-item:hover { background: var(--bg-app); }
+  .dd-sep { height: 1px; background: var(--border-light); margin: 4px 0; }
+
+  /* Fullscreen Presenter Overlay */
+  .present-overlay {
+    position: fixed; inset: 0; background: #000000; z-index: 500;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .present-overlay.open { display: flex; }
+  .present-stage-host {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%; overflow: hidden;
+  }
+  .present-stage-host.laser-on { cursor: crosshair; }
+  .present-controls {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.82); color: #ffffff; padding: 6px 14px; border-radius: 999px;
+    display: flex; align-items: center; gap: 10px; font-size: 12px; z-index: 510;
+    backdrop-filter: blur(6px);
+  }
+  .present-controls button {
+    border: none; background: rgba(255,255,255,0.14); color: #ffffff;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer; font-size: 12px;
+  }
+  .present-controls button:hover { background: var(--accent); }
+  @keyframes animFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes animSlide { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes animZoom { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  .trans-fade { animation: animFade 0.35s ease; }
+  .trans-slide { animation: animSlide 0.35s ease; }
+  .trans-zoom { animation: animZoom 0.35s ease; }
+
+  /* Doodle Canvas */
+  .swatch-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.22); cursor: pointer; }
+  .swatch-dot.active { box-shadow: 0 0 0 2.5px var(--accent-blue); transform: scale(1.12); }
+
+  /* Toast */
+  .toast-wrap { position: fixed; bottom: 34px; left: 50%; transform: translateX(-50%); z-index: 600; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+  .toast { background: #1e293b; color: #fff; padding: 7px 15px; border-radius: 999px; font-size: 12px; box-shadow: var(--shadow-md); }
+
+  /* Print Deck as Multi-Page 16:9 PDF */
+  .print-deck { display: none; }
+  @media print {
+    @page { size: landscape; margin: 0; }
+    .app-shell, .present-overlay, .modal-backdrop, .suggest-popup, .toast-wrap { display: none !important; }
+    .print-deck { display: block !important; }
+    .print-slide-page {
+      width: 100vw; height: 100vh; page-break-after: always; position: relative;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .filmstrip { width: 140px; }
+    .right-panel { position: absolute; right: 0; top: 0; bottom: 0; box-shadow: var(--shadow-lg); }
+  }
+  @media (max-width: 600px) {
+    .hide-xs { display: none !important; }
+    .filmstrip { display: none; }
+  }
+</style>
+<style id="prism-brand-theme">
+  :root {
+    --bg-app: #eef3fb !important;
+    --bg-surface: #ffffff !important;
+    --bg-toolbar: #f5f8fd !important;
+    --bg-hover: rgba(124, 58, 237, 0.10) !important;
+    --bg-active: rgba(124, 58, 237, 0.18) !important;
+    --border-color: rgba(15, 23, 42, 0.12) !important;
+    --border-light: rgba(15, 23, 42, 0.08) !important;
+    --accent: #7c3aed !important;
+    --accent-strong: #6d28d9 !important;
+    --accent-blue: #0ea5e9 !important;
+  }
+  body.prism-dark, body.dark-ui {
+    --bg-app: #070912 !important;
+    --bg-surface: #0f1320 !important;
+    --bg-toolbar: #131829 !important;
+    --bg-hover: rgba(139, 92, 246, 0.18) !important;
+    --bg-active: rgba(139, 92, 246, 0.30) !important;
+    --text-primary: #f5f7fc !important;
+    --text-secondary: #cbd5e1 !important;
+    --text-muted: #94a3b8 !important;
+    --border-color: rgba(255, 255, 255, 0.12) !important;
+    --border-light: rgba(255, 255, 255, 0.07) !important;
+    --accent: #8b5cf6 !important;
+    --accent-strong: #7c3aed !important;
+    --accent-blue: #38bdf8 !important;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="logo-badge" title="LipiSlides Studio">శ్రీ</div>
+      <div class="title-block">
+        <input type="text" id="deckTitle" class="deck-title-input" value="Untitled Presentation" aria-label="Presentation title">
+        <div class="meta-row">
+          <span><span class="save-dot"></span><span id="saveStatus">Saved locally</span></span>
+          <span class="hide-xs">100% Offline • Indic + Theme Studio</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-outline hide-xs" id="btnTemplates">Templates</button>
+      <button class="btn btn-outline" id="btnThemeStudio" title="Create, Edit &amp; Import Custom Themes">Theme Studio</button>
+      <button class="btn btn-present" id="btnPresent" title="Start Slideshow (F5)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        Present
+      </button>
+      <div class="dropdown">
+        <button class="btn btn-outline" id="btnExportMenu">Export ▾</button>
+        <div class="dropdown-menu" id="exportDropdown">
+          <button class="dd-item" id="expPdf"><span>Print / Save as PDF</span><span style="color:var(--text-muted)">Ctrl+P</span></button>
+          <button class="dd-item" id="expHtmlShow"><span>Playable HTML Slideshow (.html)</span></button>
+          <button class="dd-item" id="expSlidePng"><span>Current Slide as PNG (.png)</span></button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" id="expDeckJson"><span>Save Project Backup (.json)</span></button>
+          <button class="dd-item" id="impDeckJson"><span>Open / Import Project (.json)</span></button>
+          <button class="dd-item" id="impThemeFileBtn"><span>Import Theme (.json)</span></button>
+        </div>
+      </div>
+      <input type="file" id="deckImportInput" accept=".json" style="display:none">
+      <input type="file" id="themeImportInput" accept=".json,.lipitheme" style="display:none">
+      <input type="file" id="imgInsertInput" accept="image/*" style="display:none">
+      <input type="file" id="bgImgInput" accept="image/*" style="display:none">
+      <button class="btn btn-icon" id="btnToggleRightPanel" title="Toggle Inspector Panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btnDarkUi" title="Toggle Dark UI">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Insert & Element Formatting Toolbar -->
+  <div class="toolbar-row" role="toolbar" aria-label="Slide toolbar">
+    <button class="tb-btn" id="btnAddSlideTb" title="New Slide" style="font-weight:700;color:var(--accent-blue);">+ Slide</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" id="btnUndo" title="Undo (Ctrl+Z)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+    </button>
+    <button class="tb-btn" id="btnRedo" title="Redo (Ctrl+Y)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+    </button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" id="btnAddText" title="Add Text Box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+      Text
+    </button>
+    <button class="tb-btn" id="btnAddImage" title="Insert Image">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Image
+    </button>
+    <button class="tb-btn" id="btnAddShape" title="Insert Shape / Bubble">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="10" rx="2"/><circle cx="16" cy="16" r="5"/></svg>
+      Shape
+    </button>
+    <button class="tb-btn" id="btnAddTable" title="Insert Table">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+      Table
+    </button>
+    <button class="tb-btn" id="btnAddChart" title="Insert Native Data Chart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Chart
+    </button>
+    <button class="tb-btn" id="btnOpenDoodle" title="Draw Doodle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      Doodle
+    </button>
+    <div class="tb-sep"></div>
+    <select class="tb-select" id="selFont" title="Element Font" style="max-width:140px;">
+      <optgroup label="Indic Fonts">
+        <option value='var(--font-indic)'>Indic Sans</option>
+        <option value='"Noto Serif Telugu", "Noto Serif Devanagari", Georgia, serif'>Indic Serif</option>
+        <option value='"Noto Sans Telugu", "Lohit Telugu", "Nirmala UI", sans-serif'>Telugu Classic</option>
+        <option value='"Noto Sans Devanagari", "Lohit Devanagari", sans-serif'>Devanagari Clean</option>
+        <option value='"Noto Sans Tamil", "Lohit Tamil", sans-serif'>Tamil Clean</option>
+      </optgroup>
+      <optgroup label="Comic &amp; Girly Fonts">
+        <option value='"Comic Sans MS", "Chalkboard SE", cursive'>Comic Book</option>
+        <option value='"Impact", "Arial Black", sans-serif'>Comic Bold</option>
+        <option value='"Segoe Script", "URW Chancery L", cursive'>Sweet Script</option>
+        <option value='"Kristen ITC", "Chilanka", "Comic Sans MS", cursive'>Cute Diary</option>
+        <option value='"Segoe Print", "Purisa", cursive'>Sketch Marker</option>
+      </optgroup>
+      <optgroup label="My Installed Fonts" id="customFontsGroup"></optgroup>
+    </select>
+    <button class="tb-btn" id="btnFontManager" title="Install Custom .TTF/.OTF/.WOFF2 Fonts" style="color:var(--accent-blue);font-weight:700;">+Font</button>
+    <select class="tb-select" id="selFontSize" title="Font Size" style="width:52px;">
+      <option value="14">14</option>
+      <option value="18">18</option>
+      <option value="22">22</option>
+      <option value="28" selected>28</option>
+      <option value="36">36</option>
+      <option value="44">44</option>
+      <option value="56">56</option>
+      <option value="72">72</option>
+    </select>
+    <button class="tb-btn" id="btnElBold" title="Bold"><b>B</b></button>
+    <button class="tb-btn" id="btnElItalic" title="Italic"><i>I</i></button>
+    <button class="tb-btn" id="btnElAlign" title="Cycle Alignment">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+    <div class="tb-color-wrap" title="Text Color">
+      <button class="tb-btn" type="button" style="flex-direction:column;line-height:1;">
+        <span style="font-weight:700;font-size:12px;">A</span>
+        <span class="color-bar" id="elTextBar" style="background:#1e293b;"></span>
+      </button>
+      <input type="color" id="inpElTextColor" value="#1e293b">
+    </div>
+    <div class="tb-color-wrap" title="Fill / Background Color">
+      <button class="tb-btn" type="button" style="flex-direction:column;line-height:1;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+        <span class="color-bar" id="elFillBar" style="background:#fef08a;"></span>
+      </button>
+      <input type="color" id="inpElFillColor" value="#fef08a">
+    </div>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" id="btnElFront" title="Bring to Front">↑Top</button>
+    <button class="tb-btn" id="btnElDup" title="Duplicate Element">Dup</button>
+    <button class="tb-btn" id="btnElDel" title="Delete Element (Del)" style="color:#dc2626;">Del</button>
+  </div>
+
+  <!-- Indic Phonetic Typing Bar -->
+  <div class="indic-bar">
+    <div class="indic-group">
+      <button class="indic-toggle-btn" id="btnIndicToggle" title="Toggle Indic/English (Ctrl+Space or F9)">
+        <span class="status-pill"></span>
+        <span id="indicToggleLabel">తెలుగు • ON</span>
+      </button>
+      <select class="tb-select" id="selLang" title="Indic Language">
+        <option value="te">Telugu (తెలుగు)</option>
+        <option value="deva">Sanskrit / Hindi (देवनागरी)</option>
+        <option value="ta">Tamil (தமிழ்)</option>
+        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+        <option value="ml">Malayalam (മലയാളം)</option>
+        <option value="bn">Bengali (বাংলা)</option>
+        <option value="gu">Gujarati (ગુજરાતી)</option>
+        <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+        <option value="or">Odia (ଓଡ଼ିଆ)</option>
+      </select>
+      <select class="tb-select" id="selScheme" title="Phonetic Mode">
+        <option value="google">Google Phonetic</option>
+        <option value="baraha">Baraha / ITRANS</option>
+      </select>
+      <select class="tb-select" id="selRatio" title="Slide Aspect Ratio">
+        <option value="16x9">16:9 Widescreen</option>
+        <option value="4x3">4:3 Classic</option>
+        <option value="9x16">9:16 Reels / Shorts</option>
+      </select>
+    </div>
+    <div class="indic-group">
+      <button class="btn btn-outline btn-sm" id="btnOpenTranslit">Transliterate</button>
+      <button class="btn btn-outline btn-sm" id="btnOpenScriptConv">Script</button>
+      <button class="btn btn-outline btn-sm" id="btnToggleVkb">Keyboard</button>
+      <button class="btn btn-outline btn-sm" id="btnOpenKeymapTab">Keymap</button>
+    </div>
+  </div>
+
+  <!-- 3-Pane Workspace -->
+  <div class="workspace">
+    <!-- Left Slide Filmstrip -->
+    <aside class="filmstrip">
+      <div class="filmstrip-head">
+        <span id="slideCountLabel">Slides (1)</span>
+        <button class="btn btn-primary btn-sm" id="btnAddSlideLeft">+ Slide</button>
+      </div>
+      <div class="filmstrip-list" id="filmstripList"></div>
+    </aside>
+
+    <!-- Center Slide Canvas + Speaker Notes -->
+    <section class="stage-column">
+      <div class="stage-scroll" id="stageScroll">
+        <div class="slide-canvas-wrapper" id="stageWrapper">
+          <div class="slide-stage" id="slideStage">
+            <div class="snap-guide-v" id="snapV"></div>
+            <div class="snap-guide-h" id="snapH"></div>
+          </div>
+        </div>
+      </div>
+      <div class="notes-bar" id="notesBar">
+        <div class="notes-head" id="notesToggle">
+          <span>Speaker Notes (supports Indic phonetic typing)</span>
+          <span id="notesToggleIcon">▾</span>
+        </div>
+        <textarea class="notes-input" id="speakerNotes" placeholder="Add presenter notes for this slide…"></textarea>
+      </div>
+    </section>
+
+    <!-- Right Inspector Panel (Design / Themes / Stickers / Keymap) -->
+    <aside class="right-panel" id="rightPanel">
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-rtab="themes">Themes</button>
+        <button class="panel-tab" data-rtab="design">Slide</button>
+        <button class="panel-tab" data-rtab="stickers">Stickers</button>
+        <button class="panel-tab" data-rtab="keymap">Keymap</button>
+      </div>
+      <div class="panel-body" id="rpThemes"></div>
+      <div class="panel-body" id="rpDesign" style="display:none;"></div>
+      <div class="panel-body" id="rpStickers" style="display:none;"></div>
+      <div class="panel-body" id="rpKeymap" style="display:none;"></div>
+    </aside>
+  </div>
+
+  <!-- On-Screen Virtual Keyboard -->
+  <section class="vkb-dock" id="vkbDock">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12px;font-weight:600;">
+      <span id="vkbTitle">Virtual Keyboard</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-outline btn-sm" data-vkbtab="vowels">Vowels</button>
+        <button class="btn btn-outline btn-sm" data-vkbtab="consonants">Consonants</button>
+        <button class="btn btn-outline btn-sm" data-vkbtab="symbols">Symbols</button>
+        <button class="btn btn-sm" id="btnCloseVkb">✕</button>
+      </div>
+    </div>
+    <div id="vkbKeys"></div>
+  </section>
+
+  <!-- Status Bar -->
+  <footer class="status-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span id="statSlidePos">Slide 1 of 1</span>
+      <span id="statSelected">No selection</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="statBuffer" style="color:var(--accent-blue);font-weight:600;"></span>
+      <label style="display:inline-flex;align-items:center;gap:5px;">
+        Zoom <input type="range" id="zoomSlider" min="45" max="135" value="80" style="width:80px;">
+        <span id="zoomLabel">80%</span>
+      </label>
+    </div>
+  </footer>
+</div>
+
+<!-- Floating Phonetic Popup -->
+<div class="suggest-popup" id="suggestPopup">
+  <div class="suggest-header">
+    <span>Typing: <span class="suggest-raw" id="suggestRaw"></span></span>
+    <span>Space/1-5 • Esc</span>
+  </div>
+  <div class="suggest-list" id="suggestList"></div>
+</div>
+
+<!-- Fullscreen Presenter Mode -->
+<div class="present-overlay" id="presentOverlay">
+  <div class="present-stage-host" id="presentHost"></div>
+  <div class="present-controls">
+    <button id="presPrev">◀ Prev</button>
+    <span id="presCounter">1 / 1</span>
+    <button id="presNext">Next ▶</button>
+    <button id="presLaser">Laser</button>
+    <button id="presExit">Exit (Esc)</button>
+  </div>
+</div>
+
+<!-- Print Deck Container -->
+<div class="print-deck" id="printDeck"></div>
+
+<!-- Theme Studio Modal (Create, Customize, Export & Import Themes) -->
+<div class="modal-backdrop" id="modalThemeStudio">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Theme Studio — Create, Edit, Export &amp; Import Themes</span>
+      <button class="btn btn-icon btn-sm" data-close="modalThemeStudio">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div>
+          <label class="form-label">Theme Name</label>
+          <input type="text" class="form-input" id="tmName" value="My Custom Theme">
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label class="form-label">Bg Color 1</label><input type="color" class="form-input" id="tmBg1" value="#1e1b4b" style="height:34px;padding:2px;"></div>
+            <div><label class="form-label">Bg Color 2 (Gradient)</label><input type="color" class="form-input" id="tmBg2" value="#312e81" style="height:34px;padding:2px;"></div>
+          </div>
+          <div class="grid-3" style="margin-top:8px;">
+            <div><label class="form-label">Title Color</label><input type="color" class="form-input" id="tmTitle" value="#fde047" style="height:34px;padding:2px;"></div>
+            <div><label class="form-label">Body Color</label><input type="color" class="form-input" id="tmBody" value="#f8fafc" style="height:34px;padding:2px;"></div>
+            <div><label class="form-label">Accent</label><input type="color" class="form-input" id="tmAccent" value="#f59e0b" style="height:34px;padding:2px;"></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label class="form-label">Pattern Overlay</label>
+              <select class="form-input" id="tmPattern">
+                <option value="none">None</option>
+                <option value="dots">Dot Grid</option>
+                <option value="grid">Graph Grid</option>
+                <option value="comic">Comic Halftone</option>
+                <option value="lined">Journal Lines</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Font Pairing</label>
+              <select class="form-input" id="tmFont">
+                <option value='var(--font-indic)'>Indic Sans</option>
+                <option value='"Noto Serif Telugu", Georgia, serif'>Indic Serif</option>
+                <option value='"Comic Sans MS", cursive'>Comic Book</option>
+                <option value='"Segoe Script", cursive'>Girly Script</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Live Theme Preview</label>
+          <div id="tmPreviewBox" style="border-radius:10px;height:200px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:8px;border:1px solid var(--border-color);box-shadow:var(--shadow-md);">
+            <div id="tmPrevTitle" style="font-size:22px;font-weight:800;">నమస్కారం • Slide Title</div>
+            <div id="tmPrevBody" style="font-size:13px;opacity:0.9;">Subtitle &amp; body typography preview for your Indic and English slides.</div>
+            <div id="tmPrevPill" style="align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;">Accent Badge</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="btnTmImport">Import Theme (.json)</button>
+            <button class="btn btn-outline btn-sm" id="btnTmExport">Export Theme (.json)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalThemeStudio">Cancel</button>
+      <button class="btn btn-outline" id="btnTmSaveOnly">Save to Library</button>
+      <button class="btn btn-primary" id="btnTmSaveApply">Save &amp; Apply to All Slides</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shape Picker Modal -->
+<div class="modal-backdrop" id="modalShapes">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-header">
+      <span>Insert Shape or Callout</span>
+      <button class="btn btn-icon btn-sm" data-close="modalShapes">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-3">
+        <button class="btn btn-outline" data-shape="rect" style="padding:14px;">Rectangle</button>
+        <button class="btn btn-outline" data-shape="rounded" style="padding:14px;">Rounded Card</button>
+        <button class="btn btn-outline" data-shape="circle" style="padding:14px;">Circle / Badge</button>
+        <button class="btn btn-outline" data-shape="bubble" style="padding:14px;">Comic Bubble</button>
+        <button class="btn btn-outline" data-shape="banner" style="padding:14px;">Title Ribbon</button>
+        <button class="btn btn-outline" data-shape="kpi" style="padding:14px;">KPI Stat Card</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Native Chart Builder Modal -->
+<div class="modal-backdrop" id="modalChart">
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-header">
+      <span>Insert Native Bar Chart</span>
+      <button class="btn btn-icon btn-sm" data-close="modalChart">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Chart Title</label>
+      <input type="text" class="form-input" id="chTitle" value="Quarterly Growth" style="margin-bottom:8px;">
+      <label class="form-label">Data Rows (Label, Value — one per line)</label>
+      <textarea class="form-textarea" id="chData">Q1, 42
+Q2, 68
+Q3, 85
+Q4, 96</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalChart">Cancel</button>
+      <button class="btn btn-primary" id="btnInsertChartConfirm">Insert Chart</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Font Installer Modal -->
+<div class="modal-backdrop" id="modalFonts">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Custom Font Installer (TTF / OTF / WOFF / WOFF2)</span>
+      <button class="btn btn-icon btn-sm" data-close="modalFonts">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnUploadFontFile">+ Install Font File(s)</button>
+        <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" multiple style="display:none">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input type="text" class="form-input" id="sysFontNameInput" placeholder="Or add Windows/Ubuntu installed font name (e.g. Mandali, Comic Neue)">
+        <button class="btn btn-outline" id="btnAddSysFont" style="flex-shrink:0;">Add System Font</button>
+      </div>
+      <div id="installedFontsList"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" data-close="modalFonts">Done</button></div>
+  </div>
+</div>
+
+<!-- Doodle Pad Modal -->
+<div class="modal-backdrop" id="modalDoodle">
+  <div class="modal-card" style="max-width:680px;">
+    <div class="modal-header">
+      <span>Slide Doodle &amp; Sketch Pad</span>
+      <button class="btn btn-icon btn-sm" data-close="modalDoodle">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
+        <button class="btn btn-outline btn-sm active" data-dtool="pen">Pen</button>
+        <button class="btn btn-outline btn-sm" data-dtool="highlighter">Highlighter</button>
+        <button class="btn btn-outline btn-sm" data-dtool="eraser">Eraser</button>
+        <label style="font-size:11.5px;">Size <input type="range" id="doodleSize" min="2" max="20" value="4" style="width:70px;"></label>
+        <button class="btn btn-outline btn-sm" id="btnDoodleClear">Clear</button>
+      </div>
+      <div class="swatch-row" id="doodleSwatches"></div>
+      <div style="border:2px dashed var(--border-color);border-radius:8px;background:#fff;overflow:hidden;">
+        <canvas id="doodleCanvas" width="620" height="300" style="width:100%;height:300px;cursor:crosshair;display:block;"></canvas>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalDoodle">Cancel</button>
+      <button class="btn btn-primary" id="btnInsertDoodle">Insert onto Slide</button>
+    </div>
+  </div>
+</div>
+
+<!-- Templates Modal -->
+<div class="modal-backdrop" id="modalTemplates">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Deck Templates (Indic, Devotional, Business, Comic &amp; Journal)</span>
+      <button class="btn btn-icon btn-sm" data-close="modalTemplates">✕</button>
+    </div>
+    <div class="modal-body"><div class="grid-2" id="templatesGrid"></div></div>
+    <div class="modal-footer"><button class="btn btn-outline" data-close="modalTemplates">Close</button></div>
+  </div>
+</div>
+
+<!-- Bulk Transliterate Modal -->
+<div class="modal-backdrop" id="modalTranslit">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Bulk Phonetic Transliterator (Lekhini Style)</span>
+      <button class="btn btn-icon btn-sm" data-close="modalTranslit">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Type English phonetic text:</label>
+      <textarea class="form-textarea" id="convInput" placeholder="namaskaram! telugu sahityam, sanskritam..."></textarea>
+      <label class="form-label" style="margin-top:8px;">Indic Output:</label>
+      <textarea class="form-textarea" id="convOutput" readonly style="background:var(--bg-app);"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnConvCopy">Copy</button>
+      <button class="btn btn-primary" id="btnConvAddBox">Insert as Slide Text Box</button>
+    </div>
+  </div>
+</div>
+
+<!-- Script Converter Modal -->
+<div class="modal-backdrop" id="modalScriptConv">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Indic-to-Indic Script Converter</span>
+      <button class="btn btn-icon btn-sm" data-close="modalScriptConv">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label class="form-label">From</label><select class="form-input" id="scFrom"><option value="deva">Devanagari</option><option value="te">Telugu</option><option value="ta">Tamil</option><option value="kn">Kannada</option><option value="ml">Malayalam</option></select></div>
+        <div><label class="form-label">To</label><select class="form-input" id="scTo"><option value="te" selected>Telugu</option><option value="deva">Devanagari</option><option value="ta">Tamil</option><option value="kn">Kannada</option><option value="ml">Malayalam</option></select></div>
+      </div>
+      <textarea class="form-textarea" id="scInput" placeholder="Paste shloka or text…"></textarea>
+      <textarea class="form-textarea" id="scOutput" readonly style="background:var(--bg-app);margin-top:8px;"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnScCopy">Copy</button>
+      <button class="btn btn-primary" id="btnScAddBox">Insert as Slide Text Box</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================
+     1. INDIC UNICODE SCRIPTS + PHONETIC ENGINE (9 Scripts)
+     ========================================================= */
+  const SCRIPTS = {
+    te: { name:'Telugu', native:'తెలుగు', base:0x0C00, virama:'\u0C4D', anusvara:'\u0C02', visarga:'\u0C03', chandrabindu:'\u0C01', om:'ఓం', danda:'।', ddanda:'॥',
+      vowels:{a:'అ',aa:'ఆ',i:'ఇ',ii:'ఈ',u:'ఉ',uu:'ఊ',r:'ఋ',rr:'ౠ',e:'ఎ',ee:'ఏ',ai:'ఐ',o:'ఒ',oo:'ఓ',au:'ఔ'},
+      matras:{a:'',aa:'ా',i:'ి',ii:'ీ',u:'ు',uu:'ూ',r:'ృ',rr:'ౄ',e:'ె',ee:'ే',ai:'ై',o:'ొ',oo:'ో',au:'ౌ'},
+      cons:{k:'క',kh:'ఖ',g:'గ',gh:'ఘ',ng:'ఙ',c:'చ',ch:'చ',chh:'ఛ',j:'జ',jh:'ఝ',ny:'ఞ',T:'ట',Th:'ఠ',D:'డ',Dh:'ఢ',N:'ణ',t:'త',th:'థ',d:'ద',dh:'ధ',n:'న',p:'ప',ph:'ఫ',b:'బ',bh:'భ',m:'మ',y:'య',r:'ర',l:'ల',v:'వ',w:'వ',sh:'శ',Sh:'ష',s:'స',h:'హ',L:'ళ',R:'ఱ',ksh:'క్ష',jn:'జ్ఞ'}, digits:'౦౧౨౩౪౫౬౭౮౯' },
+    deva: { name:'Sanskrit / Hindi', native:'देवनागरी', base:0x0900, virama:'\u094D', anusvara:'\u0902', visarga:'\u0903', chandrabindu:'\u0901', om:'ॐ', danda:'।', ddanda:'॥',
+      vowels:{a:'अ',aa:'आ',i:'इ',ii:'ई',u:'उ',uu:'ऊ',r:'ऋ',rr:'ॠ',e:'ए',ee:'ए',ai:'ऐ',o:'ओ',oo:'ओ',au:'औ'},
+      matras:{a:'',aa:'ा',i:'ि',ii:'ी',u:'ु',uu:'ू',r:'ृ',rr:'ॄ',e:'े',ee:'े',ai:'ै',o:'ो',oo:'ो',au:'ौ'},
+      cons:{k:'क',kh:'ख',g:'ग',gh:'घ',ng:'ङ',c:'च',ch:'च',chh:'छ',j:'ज',jh:'झ',ny:'ञ',T:'ट',Th:'ठ',D:'ड',Dh:'ढ',N:'ण',t:'त',th:'थ',d:'द',dh:'ध',n:'न',p:'प',ph:'फ',b:'ब',bh:'भ',m:'म',y:'य',r:'र',l:'ल',v:'व',w:'व',sh:'श',Sh:'ष',s:'स',h:'ह',L:'ळ',R:'ऱ',ksh:'क्ष',jn:'ज्ञ'}, digits:'०१२३४५६७८९' },
+    ta: { name:'Tamil', native:'தமிழ்', base:0x0B80, virama:'\u0BCD', anusvara:'\u0B82', visarga:'\u0B83', chandrabindu:'\u0B82', om:'ஓம்', danda:'।', ddanda:'॥',
+      vowels:{a:'அ',aa:'ஆ',i:'இ',ii:'ஈ',u:'உ',uu:'ஊ',r:'ரு',rr:'ரூ',e:'எ',ee:'ஏ',ai:'ஐ',o:'ஒ',oo:'ஓ',au:'ஔ'},
+      matras:{a:'',aa:'ா',i:'ி',ii:'ீ',u:'ு',uu:'ூ',r:'்ரு',rr:'்ரூ',e:'ெ',ee:'ே',ai:'ை',o:'ொ',oo:'ோ',au:'ௌ'},
+      cons:{k:'க',kh:'க',g:'க',gh:'க',ng:'ங',c:'ச',ch:'ச',chh:'ச',j:'ஜ',jh:'ஜ',ny:'ஞ',T:'ட',Th:'ட',D:'ட',Dh:'ட',N:'ண',t:'த',th:'த',d:'த',dh:'த',n:'ந',p:'ப',ph:'ப',b:'ப',bh:'ப',m:'ம',y:'ய',r:'ர',l:'ல',v:'வ',w:'வ',sh:'ஶ',Sh:'ஷ',s:'ஸ',h:'ஹ',L:'ள',R:'ற',zh:'ழ',nn:'ன',ksh:'க்ஷ',jn:'ஜ்ஞ'}, digits:'௦௧௨௩௪௫௬௭௮௯' },
+    kn: { name:'Kannada', native:'ಕನ್ನಡ', base:0x0C80, virama:'\u0CCD', anusvara:'\u0C82', visarga:'\u0C83', chandrabindu:'\u0C81', om:'ಓಂ', danda:'।', ddanda:'॥',
+      vowels:{a:'ಅ',aa:'ಆ',i:'ಇ',ii:'ಈ',u:'ಉ',uu:'ಊ',r:'ಋ',rr:'ೠ',e:'ಎ',ee:'ಏ',ai:'ಐ',o:'ಒ',oo:'ಓ',au:'ಔ'},
+      matras:{a:'',aa:'ಾ',i:'ಿ',ii:'ೀ',u:'ು',uu:'ೂ',r:'ೃ',rr:'ೄ',e:'ೆ',ee:'ೇ',ai:'ೈ',o:'ೊ',oo:'ೋ',au:'ೌ'},
+      cons:{k:'ಕ',kh:'ಖ',g:'ಗ',gh:'ಘ',ng:'ಙ',c:'ಚ',ch:'ಚ',chh:'ಛ',j:'ಜ',jh:'ಝ',ny:'ಞ',T:'ಟ',Th:'ಠ',D:'ಡ',Dh:'ಢ',N:'ಣ',t:'ತ',th:'ಥ',d:'ದ',dh:'ಧ',n:'ನ',p:'ಪ',ph:'ಫ',b:'ಬ',bh:'ಭ',m:'ಮ',y:'ಯ',r:'ರ',l:'ಲ',v:'ವ',w:'ವ',sh:'ಶ',Sh:'ಷ',s:'ಸ',h:'ಹ',L:'ಳ',R:'ಱ',ksh:'ಕ್ಷ',jn:'ಜ್ಞ'}, digits:'೦೧೨೩೪೫೬೭೮೯' },
+    ml: { name:'Malayalam', native:'മലയാളം', base:0x0D00, virama:'\u0D4D', anusvara:'\u0D02', visarga:'\u0D03', chandrabindu:'\u0D01', om:'ഓം', danda:'।', ddanda:'॥',
+      vowels:{a:'അ',aa:'ആ',i:'ഇ',ii:'ഈ',u:'ഉ',uu:'ഊ',r:'ഋ',rr:'ൠ',e:'എ',ee:'ഏ',ai:'ഐ',o:'ഒ',oo:'ഓ',au:'ഔ'},
+      matras:{a:'',aa:'ാ',i:'ി',ii:'ീ',u:'ു',uu:'ൂ',r:'ൃ',rr:'ൄ',e:'െ',ee:'േ',ai:'ൈ',o:'ൊ',oo:'ോ',au:'ൌ'},
+      cons:{k:'ക',kh:'ഖ',g:'ഗ',gh:'ഘ',ng:'ങ',c:'ച',ch:'ച',chh:'ഛ',j:'ജ',jh:'ഝ',ny:'ഞ',T:'ട',Th:'ഠ',D:'ഡ',Dh:'ഢ',N:'ണ',t:'ത',th:'ഥ',d:'ദ',dh:'ധ',n:'ന',p:'പ',ph:'ഫ',b:'ബ',bh:'ഭ',m:'മ',y:'യ',r:'ര',l:'ല',v:'വ',w:'വ',sh:'ശ',Sh:'ഷ',s:'സ',h:'ഹ',L:'ള',R:'റ',zh:'ഴ',ksh:'ക്ഷ',jn:'ജ്ഞ'}, digits:'൦൧൨൩൪൫൬൭൮൯' },
+    bn: { name:'Bengali', native:'বাংলা', base:0x0980, virama:'\u09CD', anusvara:'\u0982', visarga:'\u0983', chandrabindu:'\u0981', om:'ওঁ', danda:'।', ddanda:'॥',
+      vowels:{a:'অ',aa:'আ',i:'ই',ii:'ঈ',u:'উ',uu:'ঊ',r:'ঋ',rr:'ৠ',e:'এ',ee:'এ',ai:'ঐ',o:'ও',oo:'ও',au:'ঔ'},
+      matras:{a:'',aa:'া',i:'ি',ii:'ী',u:'ু',uu:'ূ',r:'ৃ',rr:'ৄ',e:'ে',ee:'ে',ai:'ৈ',o:'ো',oo:'ো',au:'ৌ'},
+      cons:{k:'ক',kh:'খ',g:'গ',gh:'ঘ',ng:'ঙ',c:'চ',ch:'চ',chh:'ছ',j:'জ',jh:'ঝ',ny:'ঞ',T:'ট',Th:'ঠ',D:'ড',Dh:'ঢ',N:'ণ',t:'ত',th:'থ',d:'দ',dh:'ধ',n:'ন',p:'প',ph:'ফ',b:'ব',bh:'ভ',m:'ম',y:'য',r:'র',l:'ল',v:'ব',w:'ব',sh:'শ',Sh:'ষ',s:'স',h:'হ',L:'ল',R:'ড়',ksh:'ক্ষ',jn:'জ্ঞ'}, digits:'০১২৩৪৫৬৭৮৯' },
+    gu: { name:'Gujarati', native:'ગુજરાતી', base:0x0A80, virama:'\u0ACD', anusvara:'\u0A82', visarga:'\u0A83', chandrabindu:'\u0A81', om:'ૐ', danda:'।', ddanda:'॥',
+      vowels:{a:'અ',aa:'આ',i:'ઇ',ii:'ઈ',u:'ઉ',uu:'ઊ',r:'ઋ',rr:'ૠ',e:'એ',ee:'એ',ai:'ઐ',o:'ઓ',oo:'ઓ',au:'ઔ'},
+      matras:{a:'',aa:'ા',i:'િ',ii:'ી',u:'ુ',uu:'ૂ',r:'ૃ',rr:'ૄ',e:'ે',ee:'ે',ai:'ૈ',o:'ો',oo:'ો',au:'ૌ'},
+      cons:{k:'ક',kh:'ખ',g:'ગ',gh:'ઘ',ng:'ઙ',c:'ચ',ch:'ચ',chh:'છ',j:'જ',jh:'ઝ',ny:'ઞ',T:'ટ',Th:'ઠ',D:'ડ',Dh:'ઢ',N:'ણ',t:'ત',th:'થ',d:'દ',dh:'ધ',n:'ન',p:'પ',ph:'ફ',b:'બ',bh:'ભ',m:'મ',y:'ય',r:'ર',l:'લ',v:'વ',w:'વ',sh:'શ',Sh:'ષ',s:'સ',h:'હ',L:'ળ',R:'ર',ksh:'ક્ષ',jn:'જ્ઞ'}, digits:'૦૧૨૩૪૫૬૭૮૯' },
+    pa: { name:'Punjabi', native:'ਪੰਜਾਬੀ', base:0x0A00, virama:'\u0A4D', anusvara:'\u0A02', visarga:'\u0A03', chandrabindu:'\u0A01', om:'ਓੰ', danda:'।', ddanda:'॥',
+      vowels:{a:'ਅ',aa:'ਆ',i:'ਇ',ii:'ਈ',u:'ਉ',uu:'ਊ',r:'ਰ',rr:'ਰ',e:'ਏ',ee:'ਏ',ai:'ਐ',o:'ਓ',oo:'ਓ',au:'ਔ'},
+      matras:{a:'',aa:'ਾ',i:'ਿ',ii:'ੀ',u:'ੁ',uu:'ੂ',r:'',rr:'',e:'ੇ',ee:'ੇ',ai:'ੈ',o:'ੋ',oo:'ੋ',au:'ੌ'},
+      cons:{k:'ਕ',kh:'ਖ',g:'ਗ',gh:'ਘ',ng:'ਙ',c:'ਚ',ch:'ਚ',chh:'ਛ',j:'ਜ',jh:'ਝ',ny:'ਞ',T:'ਟ',Th:'ਠ',D:'ਡ',Dh:'ਢ',N:'ਣ',t:'ਤ',th:'ਥ',d:'ਦ',dh:'ਧ',n:'ਨ',p:'ਪ',ph:'ਫ',b:'ਬ',bh:'ਭ',m:'ਮ',y:'ਯ',r:'ਰ',l:'ਲ',v:'ਵ',w:'ਵ',sh:'ਸ਼',Sh:'ਸ਼',s:'ਸ',h:'ਹ',L:'ਲ਼',R:'ੜ',ksh:'ਕਸ਼',jn:'ਗ੍ਯ'}, digits:'੦੧੨੩੪੫੬੭੮੯' },
+    or: { name:'Odia', native:'ଓଡ଼ିଆ', base:0x0B00, virama:'\u0B4D', anusvara:'\u0B02', visarga:'\u0B03', chandrabindu:'\u0B01', om:'ଓଁ', danda:'।', ddanda:'॥',
+      vowels:{a:'ଅ',aa:'ଆ',i:'ଇ',ii:'ଈ',u:'ଉ',uu:'ଊ',r:'ଋ',rr:'ୠ',e:'ଏ',ee:'ଏ',ai:'ଐ',o:'ଓ',oo:'ଓ',au:'ଔ'},
+      matras:{a:'',aa:'ା',i:'ି',ii:'ୀ',u:'ୁ',uu:'ୂ',r:'ୃ',rr:'ୄ',e:'େ',ee:'େ',ai:'ୈ',o:'ୋ',oo:'ୋ',au:'ୌ'},
+      cons:{k:'କ',kh:'ଖ',g:'ଗ',gh:'ଘ',ng:'ଙ',c:'ଚ',ch:'ଚ',chh:'ଛ',j:'ଜ',jh:'ଝ',ny:'ଞ',T:'ଟ',Th:'ଠ',D:'ଡ',Dh:'ଢ',N:'ଣ',t:'ତ',th:'ଥ',d:'ଦ',dh:'ଧ',n:'ନ',p:'ପ',ph:'ଫ',b:'ବ',bh:'ଭ',m:'ମ',y:'ଯ',r:'ର',l:'ଲ',v:'ବ',w:'ବ',sh:'ଶ',Sh:'ଷ',s:'ସ',h:'ହ',L:'ଳ',R:'ଡ଼',ksh:'କ୍ଷ',jn:'ଜ୍ଞ'}, digits:'୦୧୨୩୪୫୬୭୮୯' }
+  };
+
+  const OVERRIDES = {
+    te: { namaskaram:'నమస్కారం', namaste:'నమస్తే', telugu:'తెలుగు', sanskrit:'సంస్కృతం', sri:'శ్రీ', shri:'శ్రీ', om:'ఓం', thiruppavai:'తిరుప్పావై', pasuram:'పాశురం', guru:'గురు', shloka:'శ్లోకం', mantra:'మంత్రం', bharat:'భారత్' },
+    deva: { namaste:'नमस्ते', om:'ॐ', shri:'श्री', sri:'श्री', hindi:'हिन्दी', sanskrit:'संस्कृत', bharat:'भारत', guru:'गुरु', shloka:'श्लोक' },
+    ta: { vanakkam:'வணக்கம்', tamil:'தமிழ்', om:'ஓம்', thiruppavai:'திருப்பாவை', pasuram:'பாசுரம்', sri:'ஸ்ரீ' }
+  };
+
+  function transliterateWord(word, lang, scheme) {
+    if (!word) return '';
+    const s = SCRIPTS[lang] || SCRIPTS.te;
+    if (word === '||') return s.ddanda;
+    if (word === '|') return s.danda;
+    if (word === 'OM' || word === 'AUM') return s.om;
+    if (scheme === 'google' && OVERRIDES[lang] && OVERRIDES[lang][word.toLowerCase()]) return OVERRIDES[lang][word.toLowerCase()];
+
+    const consPairs = [
+      ['ksh',s.cons.ksh],['x',s.cons.ksh],['jn',s.cons.jn],['gy',s.cons.jn],['chh',s.cons.chh],['Ch',s.cons.chh],
+      ['kh',s.cons.kh],['K',s.cons.kh],['gh',s.cons.gh],['G',s.cons.gh],['ng',s.cons.ng],['ch',s.cons.ch],['c',s.cons.c],
+      ['jh',s.cons.jh],['J',s.cons.jh],['ny',s.cons.ny],['Th',s.cons.Th],['Dh',s.cons.Dh],['th',s.cons.th],['dh',s.cons.dh],
+      ['ph',s.cons.ph],['f',s.cons.ph],['bh',s.cons.bh],['Sh',s.cons.Sh],['sh',s.cons.sh],['zh',s.cons.zh||s.cons.L],
+      ['nn',s.cons.nn||s.cons.n],['k',s.cons.k],['g',s.cons.g],['j',s.cons.j],['T',s.cons.T],['D',s.cons.D],['N',s.cons.N],
+      ['t',s.cons.t],['d',s.cons.d],['n',s.cons.n],['p',s.cons.p],['b',s.cons.b],['m',s.cons.m],['y',s.cons.y],
+      ['r',s.cons.r],['R',s.cons.R||s.cons.r],['l',s.cons.l],['L',s.cons.L],['v',s.cons.v],['w',s.cons.w],['s',s.cons.s],['h',s.cons.h]
+    ].sort((a,b) => b[0].length - a[0].length);
+
+    const vowelPairs = [
+      ['aa','aa'],['A','aa'],['ee','ee'],['ii','ii'],['I','ii'],['E','ee'],['oo','oo'],['uu','uu'],['U','uu'],['O','oo'],
+      ['ai','ai'],['au','au'],['ou','au'],['RU','rr'],['Ru','r'],['Ri','r'],['a','a'],['i','i'],['u','u'],['e','e'],['o','o']
+    ];
+    if (scheme === 'baraha') vowelPairs.unshift(['R','r']);
+    vowelPairs.sort((a,b) => b[0].length - a[0].length);
+
+    let out = '', i = 0, prevCons = false;
+    while (i < word.length) {
+      const ch = word[i];
+      if (ch === 'M') { out += s.anusvara; prevCons = false; i++; continue; }
+      if (ch === 'H') { out += s.visarga; prevCons = false; i++; continue; }
+      if (ch === '^') { out += s.chandrabindu; prevCons = false; i++; continue; }
+      if (ch === '`') { if (prevCons) out += s.virama; prevCons = false; i++; continue; }
+      let m = consPairs.find(([t]) => word.startsWith(t, i));
+      if (m) { if (prevCons) out += s.virama; out += m[1]; i += m[0].length; prevCons = true; continue; }
+      let v = vowelPairs.find(([t]) => word.startsWith(t, i));
+      if (v) { out += prevCons ? (s.matras[v[1]] || '') : (s.vowels[v[1]] || ''); i += v[0].length; prevCons = false; continue; }
+      out += ch; prevCons = false; i++;
+    }
+    if (prevCons) {
+      if (scheme === 'google' && /[mn]$/.test(word) && word.length > 2) out += (word.endsWith('m') && (lang==='te'||lang==='kn')) ? s.anusvara : s.virama;
+      else if (scheme === 'baraha') out += s.virama;
+    }
+    return out;
+  }
+
+  function transliterateText(txt, lang, scheme) {
+    return txt.replace(/[A-Za-z|~^`]+/g, t => transliterateWord(t, lang, scheme));
+  }
+
+  function getSuggestions(raw, lang, scheme) {
+    const list = [];
+    const p = transliterateWord(raw, lang, scheme);
+    if (p) list.push(p);
+    const a = transliterateWord(raw, lang, scheme === 'google' ? 'baraha' : 'google');
+    if (a && !list.includes(a)) list.push(a);
+    if (/[tdnl]/.test(raw)) {
+      const r = transliterateWord(raw.replace(/t/g,'T').replace(/d/g,'D').replace(/n/g,'N').replace(/l/g,'L'), lang, 'baraha');
+      if (r && !list.includes(r)) list.push(r);
+    }
+    if (!list.includes(raw)) list.push(raw);
+    return list.slice(0, 5);
+  }
+
+  function convertScript(text, fromLang, toLang) {
+    if (fromLang === toLang) return text;
+    const fb = SCRIPTS[fromLang].base, tb = SCRIPTS[toLang].base;
+    let out = '';
+    for (const ch of text) {
+      const c = ch.charCodeAt(0);
+      out += (c >= fb && c <= fb + 0x7F && ch !== '।' && ch !== '॥') ? String.fromCharCode(tb + (c - fb)) : ch;
+    }
+    return out;
+  }
+
+  /* =========================================================
+     2. BUILT-IN & CUSTOM THEMES (Maker + Importer + Exporter)
+     ========================================================= */
+  const BUILTIN_THEMES = [
+    { id:'indigo', name:'Royal Indigo', bg1:'#1e1b4b', bg2:'#312e81', titleColor:'#fde047', bodyColor:'#e2e8f0', accent:'#f59e0b', pattern:'none', font:'var(--font-indic)' },
+    { id:'temple', name:'Temple Gold', bg1:'#3b1106', bg2:'#7c2d12', titleColor:'#fcd34d', bodyColor:'#fef3c7', accent:'#f97316', pattern:'none', font:'"Noto Serif Telugu", Georgia, serif' },
+    { id:'clean', name:'Clean Studio', bg1:'#ffffff', bg2:'#f8fafc', titleColor:'#0f172a', bodyColor:'#334155', accent:'#2563eb', pattern:'none', font:'var(--font-indic)' },
+    { id:'kawaii', name:'Kawaii Blush', bg1:'#fff0f6', bg2:'#fce7f3', titleColor:'#be185d', bodyColor:'#831843', accent:'#ec4899', pattern:'dots', font:'"Kristen ITC", "Chilanka", "Comic Sans MS", cursive' },
+    { id:'comic', name:'Comic Pop', bg1:'#fef08a', bg2:'#fde047', titleColor:'#dc2626', bodyColor:'#111827', accent:'#2563eb', pattern:'comic', font:'"Comic Sans MS", "Chalkboard SE", cursive' },
+    { id:'midnight', name:'Midnight Neon', bg1:'#090d16', bg2:'#1e293b', titleColor:'#38bdf8', bodyColor:'#e2e8f0', accent:'#a855f7', pattern:'grid', font:'var(--font-indic)' },
+    { id:'emerald', name:'Emerald Calm', bg1:'#064e3b', bg2:'#065f46', titleColor:'#a7f3d0', bodyColor:'#ecfdf5', accent:'#34d399', pattern:'none', font:'var(--font-indic)' },
+    { id:'vintage', name:'Vintage Diary', bg1:'#fdf8ee', bg2:'#f3e8d2', titleColor:'#78350f', bodyColor:'#451a03', accent:'#b45309', pattern:'lined', font:'"Noto Serif Telugu", Georgia, serif' }
+  ];
+
+  /* =========================================================
+     3. STATE, UNDO/REDO & INDEXEDDB CUSTOM FONTS
+     ========================================================= */
+  const STORAGE_KEY = 'lipislides_state_v1';
+  const DB_NAME = 'LipiSlidesFontsDB';
+  const FONT_STORE = 'fonts';
+  let fontDB = null, customFonts = [];
+
+  function openFontDB() {
+    return new Promise(res => {
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(FONT_STORE)) e.target.result.createObjectStore(FONT_STORE, { keyPath:'id' }); };
+        req.onsuccess = e => { fontDB = e.target.result; res(fontDB); };
+        req.onerror = () => res(null);
+      } catch(e) { res(null); }
+    });
+  }
+  function dbAllFonts() {
+    return new Promise(res => {
+      if (!fontDB) return res([]);
+      try { const r = fontDB.transaction(FONT_STORE,'readonly').objectStore(FONT_STORE).getAll(); r.onsuccess = () => res(r.result||[]); r.onerror = () => res([]); } catch(e) { res([]); }
+    });
+  }
+  function dbPutFont(f) {
+    return new Promise(res => {
+      if (!fontDB) return res(false);
+      try { const tx = fontDB.transaction(FONT_STORE,'readwrite'); tx.objectStore(FONT_STORE).put(f); tx.oncomplete = () => res(true); } catch(e) { res(false); }
+    });
+  }
+  function dbDelFont(id) {
+    return new Promise(res => {
+      if (!fontDB) return res(false);
+      try { const tx = fontDB.transaction(FONT_STORE,'readwrite'); tx.objectStore(FONT_STORE).delete(id); tx.oncomplete = () => res(true); } catch(e) { res(false); }
+    });
+  }
+  async function regFont(f) {
+    if (f.dataUrl && typeof FontFace !== 'undefined') {
+      try { const ff = new FontFace(f.name, `url(${f.dataUrl})`); document.fonts.add(await ff.load()); } catch(e) {}
+    }
+  }
+
+  function uid(prefix) { return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+
+  function createWelcomeDeck() {
+    return {
+      title: 'LipiSlides Studio — నమస్కారం',
+      indicEnabled: true,
+      lang: 'te',
+      scheme: 'google',
+      ratio: '16x9',
+      darkUi: false,
+      activeSlideIdx: 0,
+      customThemes: [],
+      slides: [
+        {
+          id: uid('sl'),
+          bg1: '#1e1b4b', bg2: '#312e81', bgImage: '', pattern: 'none', transition: 'fade',
+          notes: 'Welcome slide! Press F5 or click Present to test fullscreen mode.',
+          elements: [
+            { id: uid('el'), type:'shape', shape:'banner', x:60, y:48, w:260, h:40, fill:'#f59e0b', color:'#ffffff', fontSize:16, bold:true, align:'center', font:'var(--font-indic)', text:'100% OFFLINE INDIC SLIDES' },
+            { id: uid('el'), type:'text', x:60, y:125, w:840, h:130, fill:'transparent', color:'#fde047', fontSize:52, bold:true, italic:false, align:'left', font:'var(--font-indic)', text:'LipiSlides — ఆఫ్‌లైన్ ప్రెజెంటేషన్ స్టూడియో' },
+            { id: uid('el'), type:'text', x:60, y:270, w:780, h:120, fill:'transparent', color:'#e2e8f0', fontSize:24, bold:false, italic:false, align:'left', font:'var(--font-indic)', text:'Type naturally in Telugu, Sanskrit, Tamil & 6 more Indic scripts + English.\nDrag, resize, build custom themes, import themes, draw doodles & export to PDF or HTML!' },
+            { id: uid('el'), type:'shape', shape:'rounded', x:60, y:420, w:420, h:68, fill:'rgba(255,255,255,0.1)', color:'#fcd34d', fontSize:18, bold:true, align:'left', font:'var(--font-indic)', text:'Tip: Double-click any text & type "namaskaram" + Space!' }
+          ]
+        },
+        {
+          id: uid('sl'),
+          bg1: '#ffffff', bg2: '#f8fafc', bgImage: '', pattern: 'dots', transition: 'slide',
+          notes: 'Second slide showcasing two columns and Indic + English side by side.',
+          elements: [
+            { id: uid('el'), type:'text', x:60, y:44, w:840, h:70, fill:'transparent', color:'#0f172a', fontSize:38, bold:true, align:'left', font:'var(--font-indic)', text:'శుభం భూయాత్ — Bilingual Slide Layout' },
+            { id: uid('el'), type:'shape', shape:'rounded', x:60, y:140, w:400, h:320, fill:'#eff6ff', color:'#1e3a8a', fontSize:20, bold:false, align:'left', font:'var(--font-indic)', text:'తెలుగు / సంస్కృతం\n\n• Google Phonetic & Baraha\n• 9 Indic Scripts Offline\n• Custom .TTF/.OTF Font Installer' },
+            { id: uid('el'), type:'shape', shape:'rounded', x:490, y:140, w:410, h:320, fill:'#fdf2f8', color:'#831843', fontSize:20, bold:false, align:'left', font:'var(--font-indic)', text:'Creative & Theme Studio\n\n• Build & Import Custom Themes\n• Comic Bubbles, Stickers & Doodles\n• 16:9, 4:3 & 9:16 Reels Ratios' }
+          ]
+        }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let selectedElId = null;
+  let undoStack = [];
+  let redoStack = [];
+  let activeWord = '', activeSuggestions = [], activeSuggestIdx = 0;
+  let vkbTab = 'vowels';
+  let saveTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.slides) && p.slides.length > 0) return p;
+      }
+    } catch(e) {}
+    return createWelcomeDeck();
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify(state.slides));
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack = [];
+  }
+
+  function scheduleSave() {
+    document.getElementById('saveStatus').textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('saveStatus').textContent = 'Saved locally';
+      } catch(e) {
+        document.getElementById('saveStatus').textContent = 'Storage full (save JSON)';
+      }
+    }, 300);
+  }
+
+  function toast(msg) {
+    const w = document.getElementById('toastWrap');
+    const d = document.createElement('div');
+    d.className = 'toast'; d.textContent = msg; w.appendChild(d);
+    setTimeout(() => d.remove(), 2200);
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function getSlide() { return state.slides[state.activeSlideIdx] || state.slides[0]; }
+  function getSelectedEl() { return getSlide().elements.find(e => e.id === selectedElId) || null; }
+  function getAllThemes() { return [...BUILTIN_THEMES, ...(state.customThemes || [])]; }
+
+  /* =========================================================
+     4. RENDERING SLIDES, ELEMENTS & THUMBNAILS
+     ========================================================= */
+  const slideStage = document.getElementById('slideStage');
+  const filmstripList = document.getElementById('filmstripList');
+
+  function slideBgStyle(sl) {
+    let style = `background: linear-gradient(135deg, ${sl.bg1 || '#ffffff'} 0%, ${sl.bg2 || sl.bg1 || '#ffffff'} 100%);`;
+    if (sl.bgImage) style = `background: url('${sl.bgImage}') center/cover no-repeat;`;
+    return style;
+  }
+
+  function buildElementDOM(el, interactive) {
+    const div = document.createElement('div');
+    div.className = 'slide-el' + (interactive && el.id === selectedElId ? ' selected' : '');
+    div.dataset.elid = el.id;
+    div.style.left = el.x + 'px';
+    div.style.top = el.y + 'px';
+    div.style.width = el.w + 'px';
+    div.style.height = el.h + 'px';
+    if (el.opacity !== undefined) div.style.opacity = el.opacity;
+
+    if (el.type === 'image') {
+      div.innerHTML = `<img src="${el.src}" alt="Slide graphic">`;
+    } else if (el.type === 'table') {
+      const inner = document.createElement('div');
+      inner.className = 'slide-el-inner';
+      inner.style.color = el.color || '#1e293b';
+      inner.style.fontSize = (el.fontSize || 16) + 'px';
+      inner.innerHTML = el.html || '<table><tr><th>Col 1</th><th>Col 2</th></tr><tr><td>Data</td><td>Data</td></tr></table>';
+      if (interactive) {
+        inner.querySelectorAll('td, th').forEach(cell => {
+          cell.contentEditable = 'true';
+          cell.addEventListener('input', () => { el.html = inner.innerHTML; scheduleSave(); renderFilmstrip(); });
+        });
+      }
+      div.appendChild(inner);
+    } else {
+      // Text or Shape
+      const inner = document.createElement('div');
+      inner.className = 'slide-el-inner';
+      inner.style.fontFamily = el.font || 'var(--font-indic)';
+      inner.style.fontSize = (el.fontSize || 24) + 'px';
+      inner.style.color = el.color || '#1e293b';
+      inner.style.fontWeight = el.bold ? '700' : '400';
+      inner.style.fontStyle = el.italic ? 'italic' : 'normal';
+      inner.style.textAlign = el.align || 'left';
+      inner.style.padding = el.type === 'shape' ? '12px 16px' : '6px 8px';
+      inner.style.display = el.type === 'shape' ? 'flex' : 'block';
+      inner.style.alignItems = 'center';
+      inner.style.justifyContent = el.align === 'center' ? 'center' : (el.align === 'right' ? 'flex-end' : 'flex-start');
+      inner.style.whiteSpace = 'pre-wrap';
+
+      if (el.type === 'shape') {
+        inner.style.background = el.fill || '#eff6ff';
+        if (el.shape === 'rounded') inner.style.borderRadius = '14px';
+        else if (el.shape === 'circle') inner.style.borderRadius = '50%';
+        else if (el.shape === 'banner') inner.style.borderRadius = '999px';
+        else if (el.shape === 'bubble') {
+          inner.style.borderRadius = '24px';
+          inner.style.border = '3px solid #111827';
+          inner.style.boxShadow = '4px 4px 0 #111827';
+        } else if (el.shape === 'kpi') {
+          inner.style.borderRadius = '16px';
+          inner.style.borderTop = '5px solid ' + (el.accent || '#2563eb');
+          inner.style.boxShadow = '0 6px 18px rgba(0,0,0,0.08)';
+        }
+      } else if (el.fill && el.fill !== 'transparent') {
+        inner.style.background = el.fill;
+        inner.style.borderRadius = '6px';
+      }
+
+      inner.textContent = el.text || '';
+      if (interactive) {
+        inner.contentEditable = 'true';
+        inner.addEventListener('mousedown', (e) => {
+          if (selectedElId === el.id) e.stopPropagation();
+        });
+        inner.addEventListener('input', () => {
+          el.text = inner.innerText;
+          scheduleSave();
+          renderFilmstrip();
+        });
+      }
+      div.appendChild(inner);
+    }
+
+    if (interactive) {
+      ['nw','ne','sw','se','e','s'].forEach(pos => {
+        const h = document.createElement('div');
+        h.className = 'resize-handle rh-' + pos;
+        h.dataset.handle = pos;
+        div.appendChild(h);
+      });
+      attachDragResize(div, el);
+    }
+    return div;
+  }
+
+  function renderStage() {
+    const sl = getSlide();
+    slideStage.className = 'slide-stage';
+    if (state.ratio === '4x3') slideStage.classList.add('ratio-4x3');
+    else if (state.ratio === '9x16') slideStage.classList.add('ratio-9x16');
+    if (sl.pattern && sl.pattern !== 'none') slideStage.classList.add('pat-' + sl.pattern);
+    slideStage.setAttribute('style', slideBgStyle(sl));
+    applyZoom();
+
+    slideStage.querySelectorAll('.slide-el').forEach(n => n.remove());
+    sl.elements.forEach(el => slideStage.appendChild(buildElementDOM(el, true)));
+
+    document.getElementById('speakerNotes').value = sl.notes || '';
+    document.getElementById('statSlidePos').textContent = `Slide ${state.activeSlideIdx + 1} of ${state.slides.length}`;
+    document.getElementById('slideCountLabel').textContent = `Slides (${state.slides.length})`;
+    syncSelectedToolbar();
+    renderDesignPanel();
+  }
+
+  function renderFilmstrip() {
+    filmstripList.innerHTML = '';
+    state.slides.forEach((sl, idx) => {
+      const row = document.createElement('div');
+      row.className = 'thumb-row' + (idx === state.activeSlideIdx ? ' active' : '');
+      const card = document.createElement('div');
+      card.className = 'thumb-card';
+      const prev = document.createElement('div');
+      prev.className = 'thumb-preview';
+      if (sl.pattern && sl.pattern !== 'none') prev.classList.add('pat-' + sl.pattern);
+      prev.setAttribute('style', slideBgStyle(sl) + ';transform:scale(0.172);');
+      sl.elements.forEach(el => prev.appendChild(buildElementDOM(el, false)));
+      card.appendChild(prev);
+
+      const acts = document.createElement('div');
+      acts.className = 'thumb-actions';
+      acts.innerHTML = `<button class="thumb-act-btn" data-act="dup" title="Duplicate">⧉</button><button class="thumb-act-btn" data-act="up" title="Move Up">↑</button><button class="thumb-act-btn" data-act="del" title="Delete">×</button>`;
+      acts.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = e.target.dataset.act;
+        if (!act) return;
+        pushUndo();
+        if (act === 'dup') {
+          const copy = JSON.parse(JSON.stringify(sl));
+          copy.id = uid('sl'); copy.elements.forEach(x => x.id = uid('el'));
+          state.slides.splice(idx + 1, 0, copy);
+          state.activeSlideIdx = idx + 1;
+        } else if (act === 'up' && idx > 0) {
+          const tmp = state.slides[idx - 1]; state.slides[idx - 1] = state.slides[idx]; state.slides[idx] = tmp;
+          state.activeSlideIdx = idx - 1;
+        } else if (act === 'del' && state.slides.length > 1) {
+          state.slides.splice(idx, 1);
+          state.activeSlideIdx = Math.min(state.activeSlideIdx, state.slides.length - 1);
+        }
+        selectedElId = null; scheduleSave(); renderStage(); renderFilmstrip();
+      });
+      card.appendChild(acts);
+
+      row.innerHTML = `<div class="thumb-num">${idx + 1}</div>`;
+      row.appendChild(card);
+      row.addEventListener('click', () => {
+        state.activeSlideIdx = idx; selectedElId = null;
+        renderStage(); renderFilmstrip();
+      });
+      filmstripList.appendChild(row);
+    });
+  }
+
+  function applyZoom() {
+    const z = parseInt(document.getElementById('zoomSlider').value, 10) / 100;
+    slideStage.style.transform = `scale(${z})`;
+    const baseW = state.ratio === '4x3' ? 800 : (state.ratio === '9x16' ? 405 : 960);
+    const baseH = state.ratio === '4x3' ? 600 : (state.ratio === '9x16' ? 720 : 540);
+    document.getElementById('stageWrapper').style.width = (baseW * z) + 'px';
+    document.getElementById('stageWrapper').style.height = (baseH * z) + 'px';
+    slideStage.style.transformOrigin = 'top left';
+    document.getElementById('zoomLabel').textContent = Math.round(z * 100) + '%';
+  }
+
+  /* =========================================================
+     5. DRAG-TO-MOVE, RESIZE & SNAP GUIDES
+     ========================================================= */
+  function attachDragResize(dom, el) {
+    dom.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      selectedElId = el.id;
+      slideStage.querySelectorAll('.slide-el').forEach(n => n.classList.toggle('selected', n.dataset.elid === el.id));
+      syncSelectedToolbar();
+
+      const handle = e.target.dataset.handle;
+      const isEditingText = e.target.isContentEditable && document.activeElement === e.target;
+      if (!handle && isEditingText) return;
+
+      const z = parseInt(document.getElementById('zoomSlider').value, 10) / 100;
+      const startX = e.clientX, startY = e.clientY;
+      const origX = el.x, origY = el.y, origW = el.w, origH = el.h;
+      let moved = false;
+
+      function onMove(ev) {
+        const dx = (ev.clientX - startX) / z;
+        const dy = (ev.clientY - startY) / z;
+        if (!moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) { pushUndo(); moved = true; }
+        if (!moved) return;
+
+        const stageW = state.ratio === '4x3' ? 800 : (state.ratio === '9x16' ? 405 : 960);
+        const stageH = state.ratio === '4x3' ? 600 : (state.ratio === '9x16' ? 720 : 540);
+
+        if (handle) {
+          if (handle.includes('e')) el.w = Math.max(40, Math.round(origW + dx));
+          if (handle.includes('s')) el.h = Math.max(28, Math.round(origH + dy));
+          if (handle.includes('w')) { el.w = Math.max(40, Math.round(origW - dx)); el.x = Math.round(origX + (origW - el.w)); }
+          if (handle.includes('n')) { el.h = Math.max(28, Math.round(origH - dy)); el.y = Math.round(origY + (origH - el.h)); }
+        } else {
+          el.x = Math.round(origX + dx);
+          el.y = Math.round(origY + dy);
+          // Snap to center
+          const cx = el.x + el.w / 2, cy = el.y + el.h / 2;
+          const snapV = document.getElementById('snapV'), snapH = document.getElementById('snapH');
+          if (Math.abs(cx - stageW / 2) < 10) { el.x = Math.round(stageW / 2 - el.w / 2); snapV.style.display = 'block'; } else snapV.style.display = 'none';
+          if (Math.abs(cy - stageH / 2) < 10) { el.y = Math.round(stageH / 2 - el.h / 2); snapH.style.display = 'block'; } else snapH.style.display = 'none';
+        }
+        dom.style.left = el.x + 'px'; dom.style.top = el.y + 'px';
+        dom.style.width = el.w + 'px'; dom.style.height = el.h + 'px';
+      }
+      function onUp() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        document.getElementById('snapV').style.display = 'none';
+        document.getElementById('snapH').style.display = 'none';
+        if (moved) { scheduleSave(); renderFilmstrip(); }
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+  }
+
+  slideStage.addEventListener('mousedown', (e) => {
+    if (e.target === slideStage) {
+      selectedElId = null;
+      slideStage.querySelectorAll('.slide-el').forEach(n => n.classList.remove('selected'));
+      syncSelectedToolbar();
+    }
+  });
+
+  function syncSelectedToolbar() {
+    const el = getSelectedEl();
+    document.getElementById('statSelected').textContent = el ? `Selected: ${el.type} (${el.w}×${el.h})` : 'No selection';
+    if (!el) return;
+    if (el.font) document.getElementById('selFont').value = el.font;
+    if (el.fontSize) document.getElementById('selFontSize').value = String(el.fontSize);
+    if (el.color) { document.getElementById('inpElTextColor').value = el.color; document.getElementById('elTextBar').style.background = el.color; }
+    if (el.fill && el.fill.startsWith('#')) { document.getElementById('inpElFillColor').value = el.fill; document.getElementById('elFillBar').style.background = el.fill; }
+    document.getElementById('btnElBold').classList.toggle('active', !!el.bold);
+    document.getElementById('btnElItalic').classList.toggle('active', !!el.italic);
+  }
+
+  /* =========================================================
+     6. LIVE INDIC PHONETIC ENGINE (GLOBAL FOR ALL EDITABLES)
+     ========================================================= */
+  const suggestPopup = document.getElementById('suggestPopup');
+  const suggestRaw = document.getElementById('suggestRaw');
+  const suggestList = document.getElementById('suggestList');
+
+  function hideSuggest() {
+    activeWord = ''; activeSuggestions = []; activeSuggestIdx = 0;
+    suggestPopup.classList.remove('visible');
+    document.getElementById('statBuffer').textContent = '';
+  }
+
+  function updateSuggest(targetEl) {
+    if (!activeWord || !state.indicEnabled) { hideSuggest(); return; }
+    activeSuggestions = getSuggestions(activeWord, state.lang, state.scheme);
+    activeSuggestIdx = 0;
+    suggestRaw.textContent = activeWord;
+    document.getElementById('statBuffer').textContent = 'Typing: ' + activeWord;
+    suggestList.innerHTML = '';
+    activeSuggestions.forEach((cand, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'suggest-item' + (idx === activeSuggestIdx ? ' active' : '');
+      b.innerHTML = `<span>${escapeHtml(cand)}</span><span class="idx">${idx + 1}</span>`;
+      b.addEventListener('mousedown', (e) => { e.preventDefault(); commitWord(targetEl, cand, true); });
+      suggestList.appendChild(b);
+    });
+
+    const rect = targetEl.getBoundingClientRect();
+    suggestPopup.classList.add('visible');
+    suggestPopup.style.left = Math.min(Math.max(8, rect.left), window.innerWidth - 240) + 'px';
+    suggestPopup.style.top = Math.min(Math.max(8, rect.bottom + 6), window.innerHeight - 90) + 'px';
+  }
+
+  function commitWord(targetEl, chosen, addSpace) {
+    if (!activeWord) return;
+    const text = chosen !== undefined ? chosen : (activeSuggestions[activeSuggestIdx] || transliterateWord(activeWord, state.lang, state.scheme));
+    const rep = addSpace ? text + ' ' : text;
+    if (targetEl.tagName === 'TEXTAREA' || targetEl.tagName === 'INPUT') {
+      const pos = targetEl.selectionStart || 0;
+      const before = targetEl.value.slice(0, Math.max(0, pos - activeWord.length));
+      const after = targetEl.value.slice(pos);
+      targetEl.value = before + rep + after;
+      const np = before.length + rep.length;
+      targetEl.setSelectionRange(np, np);
+      targetEl.dispatchEvent(new Event('input', { bubbles: true }));
+    } else {
+      for (let k = 0; k < activeWord.length; k++) document.execCommand('delete', false, null);
+      document.execCommand('insertText', false, rep);
+    }
+    hideSuggest();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    // Global F5 Present
+    if (e.key === 'F5') { e.preventDefault(); startPresent(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.code === 'Space' || e.key === 'F9') {
+      e.preventDefault();
+      state.indicEnabled = !state.indicEnabled;
+      hideSuggest(); updateIndicUI(); scheduleSave();
+      toast(state.indicEnabled ? `${SCRIPTS[state.lang].native} typing ON` : 'English typing ON');
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      if (!document.activeElement.isContentEditable && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); doUndo(); return; }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      if (!document.activeElement.isContentEditable && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); doRedo(); return; }
+    }
+    if (e.key === 'Delete' && selectedElId && !document.activeElement.isContentEditable && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      deleteSelectedEl(); return;
+    }
+
+    const t = document.activeElement;
+    const isIndicEditable = t && (t.isContentEditable || t.id === 'speakerNotes' || t.id === 'deckTitle');
+    if (!isIndicEditable || !state.indicEnabled || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (activeWord) {
+      if (e.key === 'Escape') { e.preventDefault(); hideSuggest(); return; }
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        commitWord(t, activeSuggestions[activeSuggestIdx], e.key === ' ');
+        if (e.key === 'Enter' && t.isContentEditable) document.execCommand('insertLineBreak', false, null);
+        return;
+      }
+      if (e.key === 'Backspace') { activeWord = activeWord.slice(0, -1); setTimeout(() => updateSuggest(t), 0); return; }
+      if (/^[1-5]$/.test(e.key) && activeSuggestions[parseInt(e.key, 10) - 1]) {
+        e.preventDefault(); commitWord(t, activeSuggestions[parseInt(e.key, 10) - 1], true); return;
+      }
+      if (/^[.,!?;:]/.test(e.key)) {
+        e.preventDefault();
+        commitWord(t, activeSuggestions[activeSuggestIdx], false);
+        if (t.isContentEditable) document.execCommand('insertText', false, e.key);
+        else { const p = t.selectionStart; t.value = t.value.slice(0,p) + e.key + t.value.slice(p); t.setSelectionRange(p+1, p+1); }
+        return;
+      }
+    }
+    if (e.key.length === 1 && /^[A-Za-z|~^`]$/.test(e.key)) {
+      activeWord += e.key;
+      setTimeout(() => updateSuggest(t), 0);
+    }
+  });
+
+  function updateIndicUI() {
+    const s = SCRIPTS[state.lang] || SCRIPTS.te;
+    document.getElementById('selLang').value = state.lang;
+    document.getElementById('selScheme').value = state.scheme;
+    const btn = document.getElementById('btnIndicToggle');
+    btn.classList.toggle('off', !state.indicEnabled);
+    document.getElementById('indicToggleLabel').textContent = state.indicEnabled ? `${s.native} • ON` : 'English • OFF';
+    renderKeymapPanel();
+    renderVkb();
+  }
+
+  /* =========================================================
+     7. ADDING & EDITING SLIDES & ELEMENTS
+     ========================================================= */
+  function addNewSlide() {
+    pushUndo();
+    const cur = getSlide();
+    const ns = {
+      id: uid('sl'), bg1: cur.bg1, bg2: cur.bg2, bgImage: cur.bgImage, pattern: cur.pattern, transition: cur.transition || 'fade',
+      notes: '',
+      elements: [
+        { id: uid('el'), type:'text', x:60, y:48, w:840, h:72, fill:'transparent', color: (cur.elements[1] && cur.elements[1].color) || '#0f172a', fontSize:40, bold:true, align:'left', font:'var(--font-indic)', text:'Slide Title — శీర్షిక' },
+        { id: uid('el'), type:'text', x:60, y:145, w:840, h:300, fill:'transparent', color: (cur.elements[2] && cur.elements[2].color) || '#334155', fontSize:24, bold:false, align:'left', font:'var(--font-indic)', text:'• Click here to type in Telugu, Sanskrit, Tamil or English\n• Press Ctrl + Space to toggle English/Indic' }
+      ]
+    };
+    state.slides.splice(state.activeSlideIdx + 1, 0, ns);
+    state.activeSlideIdx++;
+    selectedElId = null;
+    scheduleSave(); renderStage(); renderFilmstrip();
+  }
+
+  function addElement(elObj) {
+    pushUndo();
+    elObj.id = uid('el');
+    getSlide().elements.push(elObj);
+    selectedElId = elObj.id;
+    scheduleSave(); renderStage(); renderFilmstrip();
+  }
+
+  function deleteSelectedEl() {
+    if (!selectedElId) return;
+    pushUndo();
+    const sl = getSlide();
+    sl.elements = sl.elements.filter(e => e.id !== selectedElId);
+    selectedElId = null;
+    scheduleSave(); renderStage(); renderFilmstrip();
+  }
+
+  function doUndo() {
+    if (!undoStack.length) return;
+    redoStack.push(JSON.stringify(state.slides));
+    state.slides = JSON.parse(undoStack.pop());
+    state.activeSlideIdx = Math.min(state.activeSlideIdx, state.slides.length - 1);
+    selectedElId = null; scheduleSave(); renderStage(); renderFilmstrip();
+  }
+  function doRedo() {
+    if (!redoStack.length) return;
+    undoStack.push(JSON.stringify(state.slides));
+    state.slides = JSON.parse(redoStack.pop());
+    selectedElId = null; scheduleSave(); renderStage(); renderFilmstrip();
+  }
+
+  document.getElementById('btnAddSlideTb').addEventListener('click', addNewSlide);
+  document.getElementById('btnAddSlideLeft').addEventListener('click', addNewSlide);
+  document.getElementById('btnUndo').addEventListener('click', doUndo);
+  document.getElementById('btnRedo').addEventListener('click', doRedo);
+  document.getElementById('btnAddText').addEventListener('click', () => {
+    addElement({ type:'text', x:120, y:160, w:460, h:90, fill:'transparent', color:'#1e293b', fontSize:28, bold:false, align:'left', font:'var(--font-indic)', text:'Double-click to type…' });
+  });
+  document.getElementById('btnAddImage').addEventListener('click', () => document.getElementById('imgInsertInput').click());
+  document.getElementById('imgInsertInput').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => addElement({ type:'image', x:220, y:100, w:420, h:300, src:r.result });
+    r.readAsDataURL(f); e.target.value = '';
+  });
+  document.getElementById('btnAddShape').addEventListener('click', () => openModal('modalShapes'));
+  document.querySelectorAll('[data-shape]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sh = btn.dataset.shape;
+      const presets = {
+        rect: { w:280, h:150, fill:'#dbeafe', color:'#1e3a8a', text:'Rectangle' },
+        rounded: { w:300, h:160, fill:'#fce7f3', color:'#831843', text:'Rounded Card' },
+        circle: { w:160, h:160, fill:'#fef08a', color:'#854d0e', text:'Badge', align:'center' },
+        bubble: { w:280, h:110, fill:'#ffffff', color:'#111827', text:'Speech Bubble! 💬', bold:true, align:'center' },
+        banner: { w:320, h:48, fill:'#f59e0b', color:'#ffffff', text:'HIGHLIGHT BANNER', bold:true, align:'center', fontSize:18 },
+        kpi: { w:240, h:140, fill:'#ffffff', color:'#0f172a', text:'98%\nKey Metric', bold:true, align:'center', fontSize:26 }
+      }[sh];
+      addElement(Object.assign({ type:'shape', shape:sh, x:260, y:170, fontSize:20, align:'left', font:'var(--font-indic)' }, presets));
+      closeModal('modalShapes');
+    });
+  });
+  document.getElementById('btnAddTable').addEventListener('click', () => {
+    addElement({ type:'table', x:120, y:160, w:540, h:200, color:'#1e293b', fontSize:17,
+      html:'<table><tr><th>పదం / Topic</th><th>వివరణ / Details</th><th>Status</th></tr><tr><td>Item 1</td><td>Details…</td><td>Done</td></tr><tr><td>Item 2</td><td>Details…</td><td>Active</td></tr></table>' });
+  });
+
+  // Native SVG Bar Chart Builder
+  document.getElementById('btnAddChart').addEventListener('click', () => openModal('modalChart'));
+  document.getElementById('btnInsertChartConfirm').addEventListener('click', () => {
+    const title = document.getElementById('chTitle').value.trim() || 'Chart';
+    const rows = document.getElementById('chData').value.split('\n').map(l => l.split(',')).filter(p => p.length >= 2 && !isNaN(parseFloat(p[1])));
+    if (!rows.length) return;
+    const maxV = Math.max(...rows.map(r => parseFloat(r[1])), 1);
+    const cols = ['#2563eb','#ec4899','#f59e0b','#10b981','#8b5cf6','#ef4444'];
+    const W = 520, H = 300, bw = Math.floor(380 / rows.length) - 14;
+    let bars = '';
+    rows.forEach((r, idx) => {
+      const val = parseFloat(r[1]), bh = Math.round((val / maxV) * 180);
+      const x = 70 + idx * (bw + 14), y = 240 - bh;
+      bars += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${cols[idx % cols.length]}"/>`;
+      bars += `<text x="${x + bw/2}" y="${y - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">${val}</text>`;
+      bars += `<text x="${x + bw/2}" y="262" text-anchor="middle" font-size="13" fill="#475569">${escapeHtml(r[0].trim())}</text>`;
+    });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><text x="${W/2}" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">${escapeHtml(title)}</text><line x1="50" y1="240" x2="${W-30}" y2="240" stroke="#94a3b8" stroke-width="2"/>${bars}</svg>`;
+    addElement({ type:'image', x:200, y:120, w:520, h:300, src:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) });
+    closeModal('modalChart');
+  });
+
+  // Element Property Controls
+  function mutateSelected(fn) {
+    const el = getSelectedEl(); if (!el) { toast('Select an element on the slide first'); return; }
+    pushUndo(); fn(el); scheduleSave(); renderStage(); renderFilmstrip();
+  }
+  document.getElementById('selFont').addEventListener('change', e => mutateSelected(el => el.font = e.target.value));
+  document.getElementById('selFontSize').addEventListener('change', e => mutateSelected(el => el.fontSize = parseInt(e.target.value, 10)));
+  document.getElementById('btnElBold').addEventListener('click', () => mutateSelected(el => el.bold = !el.bold));
+  document.getElementById('btnElItalic').addEventListener('click', () => mutateSelected(el => el.italic = !el.italic));
+  document.getElementById('btnElAlign').addEventListener('click', () => mutateSelected(el => {
+    const order = ['left','center','right']; el.align = order[(order.indexOf(el.align||'left')+1)%3];
+  }));
+  document.getElementById('inpElTextColor').addEventListener('input', e => {
+    document.getElementById('elTextBar').style.background = e.target.value;
+    mutateSelected(el => el.color = e.target.value);
+  });
+  document.getElementById('inpElFillColor').addEventListener('input', e => {
+    document.getElementById('elFillBar').style.background = e.target.value;
+    mutateSelected(el => el.fill = e.target.value);
+  });
+  document.getElementById('btnElFront').addEventListener('click', () => mutateSelected(el => {
+    const arr = getSlide().elements; const i = arr.indexOf(el);
+    if (i >= 0) { arr.splice(i, 1); arr.push(el); }
+  }));
+  document.getElementById('btnElDup').addEventListener('click', () => {
+    const el = getSelectedEl(); if (!el) return;
+    const copy = JSON.parse(JSON.stringify(el)); copy.x += 24; copy.y += 24;
+    addElement(copy);
+  });
+  document.getElementById('btnElDel').addEventListener('click', deleteSelectedEl);
+
+  /* =========================================================
+     8. RIGHT PANELS (THEMES, DESIGN, STICKERS, KEYMAP)
+     ========================================================= */
+  function applyThemeToSlides(th, allSlides) {
+    pushUndo();
+    const targets = allSlides ? state.slides : [getSlide()];
+    targets.forEach(sl => {
+      sl.bg1 = th.bg1; sl.bg2 = th.bg2; sl.pattern = th.pattern || 'none'; sl.bgImage = '';
+      sl.elements.forEach((el, idx) => {
+        if (el.type === 'text') {
+          el.color = (idx === 0 || (el.fontSize || 24) >= 34) ? th.titleColor : th.bodyColor;
+          el.font = th.font || 'var(--font-indic)';
+        }
+      });
+    });
+    scheduleSave(); renderStage(); renderFilmstrip();
+    toast(`Applied "${th.name}"`);
+  }
+
+  function renderThemesPanel() {
+    const el = document.getElementById('rpThemes');
+    const all = getAllThemes();
+    el.innerHTML = `
+      <div style="display:flex;gap:5px;margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" id="btnRpNewTheme" style="flex:1;">+ Create Theme</button>
+        <button class="btn btn-outline btn-sm" id="btnRpImpTheme">Import</button>
+      </div>
+      <div class="sec-title">Click to Apply to All Slides</div>
+      <div class="theme-grid" id="themeGrid"></div>
+    `;
+    const grid = el.querySelector('#themeGrid');
+    all.forEach(th => {
+      const card = document.createElement('button');
+      card.type = 'button'; card.className = 'theme-card';
+      card.innerHTML = `
+        <div class="theme-swatch" style="background:linear-gradient(135deg,${th.bg1},${th.bg2});">
+          <div style="color:${th.titleColor};font-weight:800;font-size:12px;">అ Slide</div>
+          <div style="height:4px;width:45%;border-radius:3px;background:${th.accent};"></div>
+        </div>
+        <div class="theme-label"><span>${escapeHtml(th.name)}</span></div>
+      `;
+      card.addEventListener('click', () => applyThemeToSlides(th, true));
+      grid.appendChild(card);
+    });
+    el.querySelector('#btnRpNewTheme').addEventListener('click', () => openModal('modalThemeStudio'));
+    el.querySelector('#btnRpImpTheme').addEventListener('click', () => document.getElementById('themeImportInput').click());
+  }
+
+  function renderDesignPanel() {
+    const sl = getSlide();
+    const el = document.getElementById('rpDesign');
+    el.innerHTML = `
+      <div class="sec-title" style="margin-top:2px;">Slide Background</div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label class="form-label">Color 1</label><input type="color" id="dsBg1" class="form-input" value="${sl.bg1 || '#ffffff'}" style="height:32px;padding:2px;"></div>
+        <div><label class="form-label">Color 2</label><input type="color" id="dsBg2" class="form-input" value="${sl.bg2 || sl.bg1 || '#ffffff'}" style="height:32px;padding:2px;"></div>
+      </div>
+      <label class="form-label">Pattern Overlay</label>
+      <select class="form-input" id="dsPattern" style="margin-bottom:8px;">
+        <option value="none"${sl.pattern==='none'?' selected':''}>None</option>
+        <option value="dots"${sl.pattern==='dots'?' selected':''}>Dot Grid</option>
+        <option value="grid"${sl.pattern==='grid'?' selected':''}>Graph Grid</option>
+        <option value="comic"${sl.pattern==='comic'?' selected':''}>Comic Halftone</option>
+        <option value="lined"${sl.pattern==='lined'?' selected':''}>Journal Lines</option>
+      </select>
+      <div style="display:flex;gap:5px;margin-bottom:10px;">
+        <button class="btn btn-outline btn-sm" id="btnSetBgImg" style="flex:1;">Background Image</button>
+        ${sl.bgImage ? '<button class="btn btn-outline btn-sm" id="btnClearBgImg">Clear</button>' : ''}
+      </div>
+      <div class="sec-title">Slide Transition</div>
+      <select class="form-input" id="dsTrans">
+        <option value="none"${sl.transition==='none'?' selected':''}>None</option>
+        <option value="fade"${sl.transition==='fade'?' selected':''}>Fade</option>
+        <option value="slide"${sl.transition==='slide'?' selected':''}>Slide In</option>
+        <option value="zoom"${sl.transition==='zoom'?' selected':''}>Zoom Pop</option>
+      </select>
+    `;
+    el.querySelector('#dsBg1').addEventListener('input', e => { sl.bg1 = e.target.value; sl.bgImage = ''; scheduleSave(); renderStage(); renderFilmstrip(); });
+    el.querySelector('#dsBg2').addEventListener('input', e => { sl.bg2 = e.target.value; sl.bgImage = ''; scheduleSave(); renderStage(); renderFilmstrip(); });
+    el.querySelector('#dsPattern').addEventListener('change', e => { sl.pattern = e.target.value; scheduleSave(); renderStage(); renderFilmstrip(); });
+    el.querySelector('#dsTrans').addEventListener('change', e => { sl.transition = e.target.value; scheduleSave(); });
+    el.querySelector('#btnSetBgImg').addEventListener('click', () => document.getElementById('bgImgInput').click());
+    const clr = el.querySelector('#btnClearBgImg');
+    if (clr) clr.addEventListener('click', () => { sl.bgImage = ''; scheduleSave(); renderStage(); renderFilmstrip(); });
+  }
+
+  document.getElementById('bgImgInput').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { getSlide().bgImage = r.result; scheduleSave(); renderStage(); renderFilmstrip(); };
+    r.readAsDataURL(f); e.target.value = '';
+  });
+
+  const STICKERS = [
+    { label:'Lotus', svg:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><ellipse cx="40" cy="36" rx="12" ry="26" fill="#f472b6" stroke="#be185d" stroke-width="2"/><ellipse cx="26" cy="44" rx="11" ry="22" transform="rotate(-28 26 44)" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/><ellipse cx="54" cy="44" rx="11" ry="22" transform="rotate(28 54 44)" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/><ellipse cx="40" cy="60" rx="22" ry="7" fill="#10b981"/></svg>' },
+    { label:'Om Gold', svg:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><text x="40" y="53" text-anchor="middle" font-size="38" fill="#b45309">ॐ</text></svg>' },
+    { label:'Sparkle', svg:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M40 6l8 26 26 8-26 8-8 26-8-26-26-8 26-8z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/></svg>' },
+    { label:'Heart', svg:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M40 68C22 54 10 43 10 28a16 16 0 0 1 30-9 16 16 0 0 1 30 9c0 15-12 26-30 40z" fill="#f472b6" stroke="#be185d" stroke-width="3"/></svg>' },
+    { label:'POW!', svg:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="72" viewBox="0 0 100 72"><polygon points="50,3 61,20 84,11 76,32 97,40 74,49 82,68 60,58 50,70 40,58 18,68 26,49 3,40 24,32 16,11 39,20" fill="#facc15" stroke="#111827" stroke-width="3"/><text x="50" y="45" text-anchor="middle" font-family="Impact,sans-serif" font-size="20" fill="#ef4444">POW!</text></svg>' },
+    { label:'Arrow', svg:'<svg xmlns="http://www.w3.org/2000/svg" width="90" height="50" viewBox="0 0 90 50"><path d="M6 18h54V6l24 19-24 19V32H6z" fill="#2563eb"/></svg>' }
+  ];
+
+  function renderStickersPanel() {
+    const el = document.getElementById('rpStickers');
+    el.innerHTML = `<div class="sec-title" style="margin-top:2px;">Click to Drop on Slide</div><div class="sticker-grid" id="stGrid"></div>`;
+    const grid = el.querySelector('#stGrid');
+    STICKERS.forEach(st => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sticker-btn';
+      b.innerHTML = `${st.svg.replace(/width="\d+" height="\d+"/, 'width="40" height="40"')}<span>${st.label}</span>`;
+      b.addEventListener('click', () => {
+        addElement({ type:'image', x:360, y:180, w:140, h:140, src:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(st.svg) });
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function renderKeymapPanel() {
+    const s = SCRIPTS[state.lang] || SCRIPTS.te;
+    const el = document.getElementById('rpKeymap');
+    const items = [['a',s.vowels.a],['aa',s.vowels.aa],['i',s.vowels.i],['ii',s.vowels.ii],['u',s.vowels.u],['uu',s.vowels.uu],['e',s.vowels.e],['o',s.vowels.o],['k',s.cons.k],['kh',s.cons.kh],['g',s.cons.g],['ch',s.cons.ch],['j',s.cons.j],['T',s.cons.T],['D',s.cons.D],['N',s.cons.N],['t',s.cons.t],['d',s.cons.d],['n',s.cons.n],['p',s.cons.p],['b',s.cons.b],['m',s.cons.m],['y',s.cons.y],['r',s.cons.r],['l',s.cons.l],['v',s.cons.v],['sh',s.cons.sh],['s',s.cons.s],['h',s.cons.h],['OM',s.om]];
+    el.innerHTML = `<div class="sec-title" style="margin-top:2px;">${s.name} Phonetic Guide</div><div class="cs-grid">` +
+      items.map(([k,g]) => `<button type="button" class="cs-chip" data-ins="${g}"><span class="cs-glyph">${g}</span><span class="cs-key">${k}</span></button>`).join('') + `</div>`;
+    el.querySelectorAll('.cs-chip').forEach(b => b.addEventListener('click', () => insertTextIntoActiveOrNew(b.dataset.ins)));
+  }
+
+  function insertTextIntoActiveOrNew(txt) {
+    const sel = getSelectedEl();
+    if (sel && (sel.type === 'text' || sel.type === 'shape')) {
+      sel.text = (sel.text || '') + txt;
+      scheduleSave(); renderStage(); renderFilmstrip();
+    } else {
+      addElement({ type:'text', x:180, y:200, w:360, h:80, fill:'transparent', color:'#1e293b', fontSize:32, bold:false, align:'left', font:'var(--font-indic)', text:txt });
+    }
+  }
+
+  function switchRightTab(tab) {
+    document.getElementById('rightPanel').classList.remove('hidden');
+    document.querySelectorAll('[data-rtab]').forEach(b => b.classList.toggle('active', b.dataset.rtab === tab));
+    ['Themes','Design','Stickers','Keymap'].forEach(n => {
+      document.getElementById('rp' + n).style.display = (n.toLowerCase() === tab) ? 'block' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-rtab]').forEach(b => b.addEventListener('click', () => switchRightTab(b.dataset.rtab)));
+  document.getElementById('btnToggleRightPanel').addEventListener('click', () => document.getElementById('rightPanel').classList.toggle('hidden'));
+  document.getElementById('btnOpenKeymapTab').addEventListener('click', () => switchRightTab('keymap'));
+
+  /* =========================================================
+     9. THEME STUDIO (CREATE, EXPORT, IMPORT)
+     ========================================================= */
+  function readThemeMaker() {
+    return {
+      id: uid('theme'),
+      name: document.getElementById('tmName').value.trim() || 'Custom Theme',
+      bg1: document.getElementById('tmBg1').value,
+      bg2: document.getElementById('tmBg2').value,
+      titleColor: document.getElementById('tmTitle').value,
+      bodyColor: document.getElementById('tmBody').value,
+      accent: document.getElementById('tmAccent').value,
+      pattern: document.getElementById('tmPattern').value,
+      font: document.getElementById('tmFont').value
+    };
+  }
+  function updateThemePreview() {
+    const t = readThemeMaker();
+    const box = document.getElementById('tmPreviewBox');
+    box.style.background = `linear-gradient(135deg, ${t.bg1}, ${t.bg2})`;
+    box.style.fontFamily = t.font;
+    document.getElementById('tmPrevTitle').style.color = t.titleColor;
+    document.getElementById('tmPrevBody').style.color = t.bodyColor;
+    document.getElementById('tmPrevPill').style.background = t.accent;
+  }
+  ['tmName','tmBg1','tmBg2','tmTitle','tmBody','tmAccent','tmPattern','tmFont'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateThemePreview);
+  });
+  document.getElementById('btnThemeStudio').addEventListener('click', () => { updateThemePreview(); openModal('modalThemeStudio'); });
+  document.getElementById('btnTmSaveOnly').addEventListener('click', () => {
+    state.customThemes = state.customThemes || [];
+    state.customThemes.push(readThemeMaker());
+    scheduleSave(); renderThemesPanel(); closeModal('modalThemeStudio'); toast('Custom theme saved!');
+  });
+  document.getElementById('btnTmSaveApply').addEventListener('click', () => {
+    const t = readThemeMaker();
+    state.customThemes = state.customThemes || [];
+    state.customThemes.push(t);
+    applyThemeToSlides(t, true);
+    renderThemesPanel(); closeModal('modalThemeStudio');
+  });
+  document.getElementById('btnTmExport').addEventListener('click', () => {
+    const t = readThemeMaker();
+    downloadFile((t.name.replace(/\W+/g,'_') || 'theme') + '.lipitheme.json', JSON.stringify(t, null, 2), 'application/json');
+    toast('Theme exported!');
+  });
+  document.getElementById('btnTmImport').addEventListener('click', () => document.getElementById('themeImportInput').click());
+  document.getElementById('impThemeFileBtn').addEventListener('click', () => document.getElementById('themeImportInput').click());
+  document.getElementById('themeImportInput').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const th = JSON.parse(String(r.result || ''));
+        if (th && th.bg1 && th.titleColor) {
+          th.id = uid('theme');
+          state.customThemes = state.customThemes || [];
+          state.customThemes.push(th);
+          applyThemeToSlides(th, true);
+          renderThemesPanel();
+          closeModal('modalThemeStudio');
+          toast('Imported theme: ' + (th.name || 'Custom'));
+        } else toast('Invalid theme JSON file');
+      } catch(err) { toast('Invalid theme JSON file'); }
+    };
+    r.readAsText(f, 'utf-8'); e.target.value = '';
+  });
+
+  /* =========================================================
+     10. FULLSCREEN PRESENTER MODE
+     ========================================================= */
+  let presIdx = 0, laserOn = false;
+  const presentOverlay = document.getElementById('presentOverlay');
+  const presentHost = document.getElementById('presentHost');
+
+  function renderPresentSlide() {
+    const sl = state.slides[presIdx] || state.slides[0];
+    const baseW = state.ratio === '4x3' ? 800 : (state.ratio === '9x16' ? 405 : 960);
+    const baseH = state.ratio === '4x3' ? 600 : (state.ratio === '9x16' ? 720 : 540);
+    const scale = Math.min((window.innerWidth - 24) / baseW, (window.innerHeight - 60) / baseH);
+
+    presentHost.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'slide-stage' + (sl.pattern && sl.pattern !== 'none' ? ' pat-' + sl.pattern : '');
+    if (sl.transition && sl.transition !== 'none') box.classList.add('trans-' + sl.transition);
+    box.setAttribute('style', `${slideBgStyle(sl)} width:${baseW}px; height:${baseH}px; transform:scale(${scale}); transform-origin:center center;`);
+    sl.elements.forEach(el => box.appendChild(buildElementDOM(el, false)));
+    presentHost.appendChild(box);
+    document.getElementById('presCounter').textContent = `${presIdx + 1} / ${state.slides.length}`;
+  }
+
+  function startPresent() {
+    presIdx = state.activeSlideIdx;
+    presentOverlay.classList.add('open');
+    renderPresentSlide();
+    if (presentOverlay.requestFullscreen) presentOverlay.requestFullscreen().catch(() => {});
+  }
+  function stopPresent() {
+    presentOverlay.classList.remove('open');
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+
+  document.getElementById('btnPresent').addEventListener('click', startPresent);
+  document.getElementById('presExit').addEventListener('click', stopPresent);
+  document.getElementById('presPrev').addEventListener('click', () => { if (presIdx > 0) { presIdx--; renderPresentSlide(); } });
+  document.getElementById('presNext').addEventListener('click', () => { if (presIdx < state.slides.length - 1) { presIdx++; renderPresentSlide(); } });
+  document.getElementById('presLaser').addEventListener('click', () => { laserOn = !laserOn; presentHost.classList.toggle('laser-on', laserOn); });
+  presentHost.addEventListener('click', () => { if (presIdx < state.slides.length - 1) { presIdx++; renderPresentSlide(); } });
+  document.addEventListener('keydown', (e) => {
+    if (!presentOverlay.classList.contains('open')) return;
+    if (e.key === 'Escape') stopPresent();
+    else if (e.key === 'ArrowRight' || e.key === ' ') { if (presIdx < state.slides.length - 1) { presIdx++; renderPresentSlide(); } }
+    else if (e.key === 'ArrowLeft') { if (presIdx > 0) { presIdx--; renderPresentSlide(); } }
+  });
+  window.addEventListener('resize', () => { if (presentOverlay.classList.contains('open')) renderPresentSlide(); });
+
+  /* =========================================================
+     11. EXPORT (PDF, STANDALONE HTML SLIDESHOW, PNG, JSON)
+     ========================================================= */
+  function downloadFile(name, content, mime) {
+    const b = new Blob([content], { type: mime + ';charset=utf-8' });
+    const u = URL.createObjectURL(b); const a = document.createElement('a');
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+  }
+
+  const expMenu = document.getElementById('exportDropdown');
+  document.getElementById('btnExportMenu').addEventListener('click', e => { e.stopPropagation(); expMenu.classList.toggle('open'); });
+  document.addEventListener('click', () => expMenu.classList.remove('open'));
+
+  document.getElementById('expPdf').addEventListener('click', () => {
+    const pd = document.getElementById('printDeck');
+    pd.innerHTML = '';
+    const baseW = state.ratio === '4x3' ? 800 : (state.ratio === '9x16' ? 405 : 960);
+    const baseH = state.ratio === '4x3' ? 600 : (state.ratio === '9x16' ? 720 : 540);
+    state.slides.forEach(sl => {
+      const page = document.createElement('div'); page.className = 'print-slide-page';
+      const box = document.createElement('div');
+      box.className = 'slide-stage' + (sl.pattern && sl.pattern !== 'none' ? ' pat-' + sl.pattern : '');
+      box.setAttribute('style', `${slideBgStyle(sl)} width:${baseW}px; height:${baseH}px; box-shadow:none;`);
+      sl.elements.forEach(el => box.appendChild(buildElementDOM(el, false)));
+      page.appendChild(box); pd.appendChild(page);
+    });
+    window.print();
+  });
+
+  document.getElementById('expHtmlShow').addEventListener('click', () => {
+    const safeTitle = escapeHtml(state.title);
+    const slidesJson = JSON.stringify(state.slides).replace(/</g, '\\u003c');
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${safeTitle}</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;}.stage{position:relative;width:960px;height:540px;overflow:hidden;}.el{position:absolute;box-sizing:border-box;white-space:pre-wrap;line-height:1.35;}.bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.8);color:#fff;padding:6px 14px;border-radius:999px;display:flex;gap:10px;font-size:13px;}button{border:none;background:rgba(255,255,255,.15);color:#fff;padding:4px 10px;border-radius:999px;cursor:pointer;}</style></head><body><div id="host"></div><div class="bar"><button onclick="go(-1)">Prev</button><span id="cnt"></span><button onclick="go(1)">Next</button></div><script>const slides=${slidesJson};let i=0;function render(){const s=slides[i];const sc=Math.min((innerWidth-20)/960,(innerHeight-60)/540);const bg=s.bgImage?'url('+s.bgImage+') center/cover':'linear-gradient(135deg,'+s.bg1+','+(s.bg2||s.bg1)+')';let h='<div class="stage" style="background:'+bg+';transform:scale('+sc+')">';s.elements.forEach(e=>{if(e.type==='image')h+='<img class="el" src="'+e.src+'" style="left:'+e.x+'px;top:'+e.y+'px;width:'+e.w+'px;height:'+e.h+'px;object-fit:contain">';else h+='<div class="el" style="left:'+e.x+'px;top:'+e.y+'px;width:'+e.w+'px;height:'+e.h+'px;color:'+e.color+';background:'+(e.fill||'transparent')+';font-size:'+e.fontSize+'px;font-weight:'+(e.bold?700:400)+';text-align:'+(e.align||'left')+';padding:10px;border-radius:'+(e.shape==='rounded'?'14px':e.shape==='circle'?'50%':'6px')+'">'+(e.html||e.text||'')+'</div>';});h+='</div>';document.getElementById('host').innerHTML=h;document.getElementById('cnt').textContent=(i+1)+' / '+slides.length;}function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));render();}onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1);};onresize=render;render();<\/script></body></html>`;
+    downloadFile((state.title.replace(/\W+/g,'_')||'presentation') + '_slideshow.html', html, 'text/html');
+    toast('Exported playable HTML slideshow!');
+  });
+
+  document.getElementById('expSlidePng').addEventListener('click', () => {
+    const sl = getSlide();
+    const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540;
+    const ctx = cv.getContext('2d');
+    const grd = ctx.createLinearGradient(0, 0, 960, 540);
+    grd.addColorStop(0, sl.bg1 || '#ffffff'); grd.addColorStop(1, sl.bg2 || sl.bg1 || '#ffffff');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, 960, 540);
+    sl.elements.forEach(el => {
+      if (el.type === 'shape' && el.fill && el.fill !== 'transparent') {
+        ctx.fillStyle = el.fill; ctx.fillRect(el.x, el.y, el.w, el.h);
+      }
+      if (el.text) {
+        ctx.fillStyle = el.color || '#111827';
+        ctx.font = `${el.bold?'700 ':''}${el.fontSize||24}px sans-serif`;
+        (el.text || '').split('\n').forEach((line, li) => ctx.fillText(line, el.x + 12, el.y + (el.fontSize||24) + li * ((el.fontSize||24)*1.35), el.w - 20));
+      }
+    });
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png');
+    a.download = `slide_${state.activeSlideIdx + 1}.png`; a.click();
+    toast('Slide PNG downloaded!');
+  });
+
+  document.getElementById('expDeckJson').addEventListener('click', () => {
+    downloadFile((state.title.replace(/\W+/g,'_')||'LipiSlides') + '.lipislides.json', JSON.stringify(state, null, 2), 'application/json');
+    toast('Deck backup saved!');
+  });
+  document.getElementById('impDeckJson').addEventListener('click', () => document.getElementById('deckImportInput').click());
+  document.getElementById('deckImportInput').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const p = JSON.parse(String(r.result || ''));
+        if (p && Array.isArray(p.slides) && p.slides.length) {
+          state = p; selectedElId = null; document.getElementById('deckTitle').value = state.title || 'Imported Deck';
+          renderThemesPanel(); renderStage(); renderFilmstrip(); scheduleSave(); toast('Deck imported!');
+        }
+      } catch(err) { toast('Invalid project file'); }
+    };
+    r.readAsText(f, 'utf-8'); e.target.value = '';
+  });
+
+  /* =========================================================
+     12. TEMPLATES, DOODLE, FONTS, TRANSLIT, VKB & INIT
+     ========================================================= */
+  const TEMPLATES = [
+    { name:'🪷 Devotional Shloka / Pasuram Deck', desc:'Temple Gold theme with Verse, Sandhi Split & Meaning slides', theme: BUILTIN_THEMES[1] },
+    { name:'💥 Comic Storyboard Deck', desc:'Comic Pop yellow halftone with speech bubbles & bold titles', theme: BUILTIN_THEMES[4] },
+    { name:'🌸 Kawaii Journal Scrapbook', desc:'Blush pink dots & cute diary typography', theme: BUILTIN_THEMES[3] },
+    { name:'🚀 Modern Business Pitch', desc:'Clean Studio white & royal blue executive layout', theme: BUILTIN_THEMES[2] }
+  ];
+  document.getElementById('templatesGrid').innerHTML = TEMPLATES.map((t, i) => `
+    <button type="button" class="btn btn-outline" data-tpl="${i}" style="flex-direction:column;align-items:flex-start;padding:12px;text-align:left;white-space:normal;">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">${t.name}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);">${t.desc}</div>
+    </button>
+  `).join('');
+  document.querySelectorAll('[data-tpl]').forEach(b => b.addEventListener('click', () => {
+    const t = TEMPLATES[parseInt(b.dataset.tpl, 10)];
+    applyThemeToSlides(t.theme, true);
+    closeModal('modalTemplates');
+  }));
+  document.getElementById('btnTemplates').addEventListener('click', () => openModal('modalTemplates'));
+
+  // Doodle Pad
+  const dCanvas = document.getElementById('doodleCanvas'), dCtx = dCanvas.getContext('2d');
+  let dTool = 'pen', dColor = '#ec4899', dSize = 4, dDown = false;
+  const dColors = ['#111827','#ec4899','#ef4444','#f59e0b','#10b981','#2563eb','#8b5cf6','#ffffff'];
+  const sw = document.getElementById('doodleSwatches');
+  sw.innerHTML = dColors.map((c,i) => `<button type="button" class="swatch-dot${i===1?' active':''}" data-c="${c}" style="background:${c};"></button>`).join('');
+  sw.querySelectorAll('.swatch-dot').forEach(b => b.addEventListener('click', () => { dColor = b.dataset.c; sw.querySelectorAll('.swatch-dot').forEach(x=>x.classList.remove('active')); b.classList.add('active'); }));
+  document.querySelectorAll('[data-dtool]').forEach(b => b.addEventListener('click', () => { dTool = b.dataset.dtool; document.querySelectorAll('[data-dtool]').forEach(x=>x.classList.remove('btn-primary')); b.classList.add('btn-primary'); }));
+  document.getElementById('doodleSize').addEventListener('input', e => dSize = parseInt(e.target.value, 10) || 4);
+  document.getElementById('btnDoodleClear').addEventListener('click', () => dCtx.clearRect(0,0,620,300));
+  function dPos(e) { const r = dCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(620/r.width), y:(e.clientY-r.top)*(300/r.height) }; }
+  dCanvas.addEventListener('mousedown', e => { dDown = true; const p = dPos(e); dCtx.beginPath(); dCtx.moveTo(p.x,p.y); });
+  dCanvas.addEventListener('mousemove', e => {
+    if (!dDown) return; const p = dPos(e); dCtx.lineCap='round';
+    if (dTool==='eraser') { dCtx.globalCompositeOperation='destination-out'; dCtx.lineWidth=dSize*3; }
+    else { dCtx.globalCompositeOperation='source-over'; dCtx.strokeStyle=dColor; dCtx.lineWidth=dTool==='highlighter'?dSize*3:dSize; dCtx.globalAlpha=dTool==='highlighter'?0.3:1; }
+    dCtx.lineTo(p.x,p.y); dCtx.stroke(); dCtx.beginPath(); dCtx.moveTo(p.x,p.y);
+  });
+  window.addEventListener('mouseup', () => { dDown = false; dCtx.globalCompositeOperation='source-over'; dCtx.globalAlpha=1; });
+  document.getElementById('btnOpenDoodle').addEventListener('click', () => openModal('modalDoodle'));
+  document.getElementById('btnInsertDoodle').addEventListener('click', () => {
+    addElement({ type:'image', x:220, y:120, w:460, h:220, src:dCanvas.toDataURL('image/png') });
+    closeModal('modalDoodle');
+  });
+
+  // Fonts Manager
+  function refreshFontsUI() {
+    const grp = document.getElementById('customFontsGroup'); grp.innerHTML = '';
+    customFonts.forEach(f => { const o = document.createElement('option'); o.value = `"${f.name}", var(--font-indic)`; o.textContent = f.name; grp.appendChild(o); });
+    const list = document.getElementById('installedFontsList');
+    list.innerHTML = customFonts.length ? customFonts.map(f => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border-light);border-radius:7px;margin-bottom:5px;"><div><b>${escapeHtml(f.name)}</b> <span style="font-family:'${escapeHtml(f.name)}';margin-left:8px;">నమస్కారం • Sample</span></div><button class="btn btn-outline btn-sm" data-rmf="${f.id}">Remove</button></div>`).join('') : '<div style="color:var(--text-muted);text-align:center;padding:10px;">No custom fonts installed yet.</div>';
+    list.querySelectorAll('[data-rmf]').forEach(b => b.addEventListener('click', async () => { customFonts = customFonts.filter(x => x.id !== b.dataset.rmf); await dbDelFont(b.dataset.rmf); refreshFontsUI(); }));
+  }
+  document.getElementById('btnFontManager').addEventListener('click', () => { refreshFontsUI(); openModal('modalFonts'); });
+  document.getElementById('btnUploadFontFile').addEventListener('click', () => document.getElementById('fontFileInput').click());
+  document.getElementById('fontFileInput').addEventListener('change', e => {
+    Array.from(e.target.files).forEach(file => {
+      const name = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g,' ').trim();
+      const r = new FileReader();
+      r.onload = async () => { const obj = { id:uid('fnt'), name, dataUrl:r.result }; await regFont(obj); customFonts.push(obj); await dbPutFont(obj); refreshFontsUI(); toast('Installed font: ' + name); };
+      r.readAsDataURL(file);
+    }); e.target.value = '';
+  });
+  document.getElementById('btnAddSysFont').addEventListener('click', async () => {
+    const inp = document.getElementById('sysFontNameInput'), name = inp.value.trim(); if (!name) return;
+    const obj = { id:uid('fnt'), name, dataUrl:null }; customFonts.push(obj); await dbPutFont(obj); inp.value = ''; refreshFontsUI(); toast('Added: ' + name);
+  });
+
+  // Bulk Transliterator & Script Converter
+  const convIn = document.getElementById('convInput'), convOut = document.getElementById('convOutput');
+  document.getElementById('btnOpenTranslit').addEventListener('click', () => { openModal('modalTranslit'); convIn.focus(); });
+  convIn.addEventListener('input', () => { convOut.value = transliterateText(convIn.value, state.lang, state.scheme); });
+  document.getElementById('btnConvCopy').addEventListener('click', () => { navigator.clipboard ? navigator.clipboard.writeText(convOut.value) : null; toast('Copied'); });
+  document.getElementById('btnConvAddBox').addEventListener('click', () => {
+    if (convOut.value) addElement({ type:'text', x:120, y:160, w:600, h:140, fill:'transparent', color:'#1e293b', fontSize:28, bold:false, align:'left', font:'var(--font-indic)', text:convOut.value });
+    closeModal('modalTranslit');
+  });
+
+  const scFrom = document.getElementById('scFrom'), scTo = document.getElementById('scTo'), scIn = document.getElementById('scInput'), scOut = document.getElementById('scOutput');
+  function runSc() { scOut.value = convertScript(scIn.value, scFrom.value, scTo.value); }
+  document.getElementById('btnOpenScriptConv').addEventListener('click', () => { openModal('modalScriptConv'); runSc(); });
+  [scFrom, scTo, scIn].forEach(x => x.addEventListener('input', runSc));
+  document.getElementById('btnScCopy').addEventListener('click', () => { navigator.clipboard ? navigator.clipboard.writeText(scOut.value) : null; toast('Copied'); });
+  document.getElementById('btnScAddBox').addEventListener('click', () => {
+    if (scOut.value) addElement({ type:'text', x:120, y:160, w:600, h:140, fill:'transparent', color:'#1e293b', fontSize:28, bold:false, align:'left', font:'var(--font-indic)', text:scOut.value });
+    closeModal('modalScriptConv');
+  });
+
+  // Virtual Keyboard
+  function renderVkb() {
+    const s = SCRIPTS[state.lang] || SCRIPTS.te;
+    document.getElementById('vkbTitle').textContent = `${s.name} Virtual Keyboard`;
+    let rows = [];
+    if (vkbTab === 'vowels') rows = [[['a',s.vowels.a],['aa',s.vowels.aa],['i',s.vowels.i],['ii',s.vowels.ii],['u',s.vowels.u],['uu',s.vowels.uu],['e',s.vowels.e],['ee',s.vowels.ee],['ai',s.vowels.ai],['o',s.vowels.o],['oo',s.vowels.oo],['au',s.vowels.au]]];
+    else if (vkbTab === 'consonants') rows = [[['k',s.cons.k],['kh',s.cons.kh],['g',s.cons.g],['ch',s.cons.ch],['j',s.cons.j],['T',s.cons.T],['D',s.cons.D],['N',s.cons.N],['t',s.cons.t],['d',s.cons.d],['n',s.cons.n],['p',s.cons.p],['b',s.cons.b],['m',s.cons.m],['y',s.cons.y],['r',s.cons.r],['l',s.cons.l],['v',s.cons.v],['sh',s.cons.sh],['s',s.cons.s],['h',s.cons.h]]];
+    else rows = [s.digits.split('').map((d,i)=>[String(i),d]).concat([['OM',s.om],['|',s.danda],['||',s.ddanda]])];
+    const el = document.getElementById('vkbKeys');
+    el.innerHTML = rows.map(r => `<div class="vkb-row">` + r.map(([k,g]) => `<button type="button" class="vkb-key" data-g="${g}"><span>${g}</span><small>${k}</small></button>`).join('') + `</div>`).join('');
+    el.querySelectorAll('.vkb-key').forEach(b => b.addEventListener('click', () => insertTextIntoActiveOrNew(b.dataset.g)));
+  }
+  document.querySelectorAll('[data-vkbtab]').forEach(b => b.addEventListener('click', () => { vkbTab = b.dataset.vkbtab; renderVkb(); }));
+  document.getElementById('btnToggleVkb').addEventListener('click', () => document.getElementById('vkbDock').classList.toggle('open'));
+  document.getElementById('btnCloseVkb').addEventListener('click', () => document.getElementById('vkbDock').classList.remove('open'));
+
+  // Modals & General Controls
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-backdrop').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); }));
+
+  document.getElementById('deckTitle').value = state.title || 'Untitled Presentation';
+  document.getElementById('deckTitle').addEventListener('input', e => { state.title = e.target.value; scheduleSave(); });
+  document.getElementById('speakerNotes').addEventListener('input', e => { getSlide().notes = e.target.value; scheduleSave(); });
+  document.getElementById('notesToggle').addEventListener('click', () => {
+    const nb = document.getElementById('notesBar'); nb.classList.toggle('collapsed');
+    document.getElementById('notesToggleIcon').textContent = nb.classList.contains('collapsed') ? '▴' : '▾';
+  });
+  document.getElementById('zoomSlider').addEventListener('input', applyZoom);
+  document.getElementById('selRatio').value = state.ratio || '16x9';
+  document.getElementById('selRatio').addEventListener('change', e => { state.ratio = e.target.value; scheduleSave(); renderStage(); });
+  document.getElementById('btnIndicToggle').addEventListener('click', () => { state.indicEnabled = !state.indicEnabled; hideSuggest(); updateIndicUI(); scheduleSave(); });
+  document.getElementById('selLang').addEventListener('change', e => { state.lang = e.target.value; state.indicEnabled = true; hideSuggest(); updateIndicUI(); scheduleSave(); });
+  document.getElementById('selScheme').addEventListener('change', e => { state.scheme = e.target.value; hideSuggest(); updateIndicUI(); scheduleSave(); });
+  document.getElementById('btnDarkUi').addEventListener('click', () => { state.darkUi = !state.darkUi; document.body.classList.toggle('dark-ui', state.darkUi); scheduleSave(); });
+
+  if (state.darkUi) document.body.classList.add('dark-ui');
+  renderThemesPanel();
+  renderStickersPanel();
+  updateIndicUI();
+  renderStage();
+  renderFilmstrip();
+
+  openFontDB().then(async () => {
+    customFonts = await dbAllFonts();
+    for (const f of customFonts) await regFont(f);
+    refreshFontsUI();
+  });
+})();
+</script>
+<script>
+(function syncPrismTheme(){
+  function apply(){
+    try {
+      var isDark = !!(window.parent && window.parent.document && window.parent.document.body && window.parent.document.body.classList.contains('theme-type-dark'));
+      document.body.classList.toggle('prism-dark', isDark);
+      document.body.classList.toggle('theme-dark', isDark);
+      document.body.classList.toggle('dark-ui', isDark);
+    } catch(e) {}
+  }
+  apply();
+  setInterval(apply, 900);
+})();
+</script>
+</body>
+</html>

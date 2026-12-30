@@ -1,0 +1,3206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism LipiDocs — Offline Indic Docs, Comic & Journal Editor</title>
+<style>
+  :root {
+    --bg-app: #f0f4f9;
+    --bg-surface: #ffffff;
+    --bg-toolbar: #edf2fa;
+    --bg-hover: #e2e8f0;
+    --bg-active: #d3e3fd;
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --border-color: #d1d5db;
+    --border-light: #e5e7eb;
+    --accent: #1a73e8;
+    --accent-hover: #1557b0;
+    --indic-on-bg: #dcfce7;
+    --indic-on-text: #166534;
+    --indic-on-border: #86efac;
+    --indic-off-bg: #f3f4f6;
+    --indic-off-text: #374151;
+    --page-bg: #ffffff;
+    --page-border: #e5e7eb;
+    --page-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 10px 28px rgba(0,0,0,0.16);
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-indic: "Noto Sans Telugu", "Lohit Telugu", "Gautami", "Pothana2000", "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", system-ui, sans-serif;
+    --page-width: 816px;
+  }
+
+  /* Theme: Dark Studio */
+  body.theme-dark, body.dark-mode {
+    --bg-app: #0f172a;
+    --bg-surface: #1e293b;
+    --bg-toolbar: #162032;
+    --bg-hover: #334155;
+    --bg-active: #1d4ed8;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --border-light: #273449;
+    --accent: #60a5fa;
+    --accent-hover: #3b82f6;
+    --indic-on-bg: #064e3b;
+    --indic-on-text: #a7f3d0;
+    --indic-on-border: #059669;
+    --indic-off-bg: #334155;
+    --indic-off-text: #e2e8f0;
+    --page-bg: #1e293b;
+    --page-border: #334155;
+  }
+
+  /* Theme: Kawaii Blush Journal */
+  body.theme-kawaii {
+    --bg-app: #fff0f6;
+    --bg-surface: #ffffff;
+    --bg-toolbar: #ffe4ef;
+    --bg-hover: #fbcfe8;
+    --bg-active: #f9a8d4;
+    --text-primary: #4a1d35;
+    --text-secondary: #831843;
+    --text-muted: #9d174d;
+    --border-color: #f9a8d4;
+    --border-light: #fbcfe8;
+    --accent: #ec4899;
+    --accent-hover: #db2777;
+    --page-bg: #fffafd;
+    --page-border: #f9a8d4;
+    --page-shadow: 0 8px 24px rgba(236,72,153,0.14);
+  }
+
+  /* Theme: Lavender Dream */
+  body.theme-lavender {
+    --bg-app: #f5f3ff;
+    --bg-surface: #ffffff;
+    --bg-toolbar: #ede9fe;
+    --bg-hover: #ddd6fe;
+    --bg-active: #c4b5fd;
+    --text-primary: #2e1065;
+    --text-secondary: #5b21b6;
+    --text-muted: #7c3aed;
+    --border-color: #c4b5fd;
+    --border-light: #ddd6fe;
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --page-bg: #fdfcff;
+    --page-border: #c4b5fd;
+    --page-shadow: 0 8px 24px rgba(139,92,246,0.14);
+  }
+
+  /* Theme: Mint Aesthetic */
+  body.theme-mint {
+    --bg-app: #ecfdf5;
+    --bg-surface: #ffffff;
+    --bg-toolbar: #d1fae5;
+    --bg-hover: #a7f3d0;
+    --bg-active: #6ee7b7;
+    --text-primary: #064e3b;
+    --text-secondary: #047857;
+    --text-muted: #059669;
+    --border-color: #6ee7b7;
+    --border-light: #a7f3d0;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --page-bg: #fafffd;
+    --page-border: #6ee7b7;
+    --page-shadow: 0 8px 24px rgba(16,185,129,0.13);
+  }
+
+  /* Theme: Comic Book Studio */
+  body.theme-comic {
+    --bg-app: #fef08a;
+    --bg-surface: #ffffff;
+    --bg-toolbar: #fef9c3;
+    --bg-hover: #fde047;
+    --bg-active: #facc15;
+    --text-primary: #111827;
+    --text-secondary: #1f2937;
+    --text-muted: #374151;
+    --border-color: #111827;
+    --border-light: #111827;
+    --accent: #ef4444;
+    --accent-hover: #dc2626;
+    --page-bg: #ffffff;
+    --page-border: #111827;
+    --page-shadow: 8px 8px 0px #111827;
+  }
+  body.theme-comic .editor-scroll {
+    background-image: radial-gradient(rgba(17,24,39,0.12) 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
+  }
+  body.theme-comic .page-sheet {
+    border: 3px solid #111827;
+    border-radius: 6px;
+  }
+
+  /* Theme: Vintage Parchment Diary */
+  body.theme-vintage {
+    --bg-app: #efe5d1;
+    --bg-surface: #fbf6ec;
+    --bg-toolbar: #e8dcc4;
+    --bg-hover: #dfd0b2;
+    --bg-active: #d4be96;
+    --text-primary: #3f2e18;
+    --text-secondary: #5c4426;
+    --text-muted: #7a5c36;
+    --border-color: #c9b48d;
+    --border-light: #dfd0b2;
+    --accent: #92400e;
+    --accent-hover: #78350f;
+    --page-bg: #fdf8ee;
+    --page-border: #d4be96;
+    --page-shadow: 0 8px 24px rgba(92,68,38,0.16);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+  }
+
+  /* Top Header */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-light);
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent) 0%, #0f4c81 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-indic);
+  }
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .doc-title-input {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 2px 6px;
+    width: 100%;
+    max-width: 320px;
+    outline: none;
+    font-family: var(--font-indic);
+  }
+  .doc-title-input:hover { border-color: var(--border-color); }
+  .doc-title-input:focus { border-color: var(--accent); background: var(--bg-surface); }
+  .doc-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+    margin-right: 4px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s, border-color 0.14s, transform 0.06s;
+    font-family: var(--font-ui);
+  }
+  .btn:hover { background: var(--bg-hover); }
+  .btn:active { transform: scale(0.98); }
+  .btn-outline {
+    border-color: var(--border-color);
+    background: var(--bg-surface);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-icon {
+    padding: 5px;
+    min-width: 30px;
+    height: 30px;
+  }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+  .btn svg, .tb-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Formatting Toolbar */
+  .format-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 10px;
+    background: var(--bg-toolbar);
+    border-bottom: 1px solid var(--border-light);
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: thin;
+  }
+  .tb-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border-color);
+    margin: 0 4px;
+    flex-shrink: 0;
+  }
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.12s;
+  }
+  .tb-btn:hover { background: var(--bg-hover); }
+  .tb-btn.active { background: var(--bg-active); color: var(--accent); font-weight: 700; }
+  .tb-select {
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+    outline: none;
+  }
+  .tb-color-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .tb-color-wrap input[type="color"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .color-bar {
+    width: 15px;
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 1px;
+    display: block;
+  }
+
+  /* Indic & Creative Studio Bar */
+  .indic-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 10px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    z-index: 15;
+  }
+  .indic-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .indic-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--indic-on-border);
+    background: var(--indic-on-bg);
+    color: var(--indic-on-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-indic);
+  }
+  .indic-toggle-btn.off {
+    border-color: var(--border-color);
+    background: var(--indic-off-bg);
+    color: var(--indic-off-text);
+  }
+  .status-pill {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+  .indic-toggle-btn.off .status-pill { background: #9ca3af; }
+
+  /* Find & Replace Bar */
+  .find-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #fefce8;
+    border-bottom: 1px solid #fde047;
+    font-size: 12.5px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  body.theme-dark .find-bar, body.dark-mode .find-bar {
+    background: #2e2610;
+    border-color: #854d0e;
+  }
+  .find-bar.open { display: flex; }
+  .find-input {
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    width: 165px;
+    font-family: var(--font-indic);
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Left Sidebar (Docs + Outline) */
+  .docs-sidebar {
+    width: 255px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-light);
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    z-index: 12;
+  }
+  .docs-sidebar.open { display: flex; }
+  .sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .sidebar-tab {
+    flex: 1;
+    padding: 9px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .sidebar-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .sidebar-pane { display: none; flex-direction: column; flex: 1; min-height: 0; }
+  .sidebar-pane.active { display: flex; }
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border-light);
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .sidebar-search {
+    margin: 8px 10px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+  }
+  .doc-list, .outline-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 8px 12px;
+  }
+  .doc-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+  }
+  .doc-item:hover { background: var(--bg-app); }
+  .doc-item.active {
+    background: var(--bg-active);
+    border-color: rgba(26,115,232,0.3);
+  }
+  .doc-item-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 175px;
+    font-family: var(--font-indic);
+  }
+  .doc-item-meta { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+  .doc-item-del {
+    border: none; background: transparent; color: var(--text-muted);
+    cursor: pointer; font-size: 14px; line-height: 1; padding: 2px 4px; border-radius: 4px;
+  }
+  .doc-item-del:hover { background: #fee2e2; color: #b91c1c; }
+  .outline-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-indic);
+  }
+  .outline-item:hover { background: var(--bg-app); color: var(--accent); }
+  .outline-h2 { padding-left: 18px; font-size: 12px; color: var(--text-secondary); }
+  .outline-h3 { padding-left: 28px; font-size: 11.5px; color: var(--text-muted); }
+
+  /* Editor Canvas Area */
+  .editor-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 16px 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .page-sheet {
+    width: 100%;
+    max-width: var(--page-width);
+    min-height: 940px;
+    background: var(--page-bg);
+    border: 1px solid var(--page-border);
+    border-radius: 6px;
+    box-shadow: var(--page-shadow);
+    padding: 52px 60px;
+    outline: none;
+    font-family: var(--font-indic);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    word-wrap: break-word;
+    transition: box-shadow 0.2s, max-width 0.2s;
+  }
+  .page-sheet:focus {
+    box-shadow: 0 6px 24px rgba(26,115,232,0.14);
+  }
+  .page-sheet.drag-over {
+    outline: 3px dashed var(--accent);
+    outline-offset: -8px;
+  }
+
+  /* Page Paper Backgrounds */
+  .page-sheet.paper-lined {
+    background-image:
+      linear-gradient(90deg, transparent 44px, rgba(236,72,153,0.32) 44px, rgba(236,72,153,0.32) 46px, transparent 46px),
+      repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(148,163,184,0.28) 31px, rgba(148,163,184,0.28) 32px);
+    background-position: 0 18px;
+    line-height: 32px;
+  }
+  .page-sheet.paper-dots {
+    background-image: radial-gradient(rgba(148,163,184,0.45) 1.25px, transparent 1.25px);
+    background-size: 22px 22px;
+  }
+  .page-sheet.paper-grid {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,0.2) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,0.2) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .page-sheet.paper-comic {
+    background-image: radial-gradient(rgba(239,68,68,0.09) 1.5px, transparent 1.5px);
+    background-size: 12px 12px;
+    border: 3px solid #111827 !important;
+    box-shadow: 8px 8px 0px #111827 !important;
+  }
+
+  .page-sheet h1 { font-size: 28px; margin: 0 0 12px; line-height: 1.35; }
+  .page-sheet h2 { font-size: 22px; margin: 18px 0 8px; line-height: 1.4; }
+  .page-sheet h3 { font-size: 18px; margin: 14px 0 6px; line-height: 1.45; }
+  .page-sheet p { margin: 0 0 10px; }
+  .page-sheet blockquote {
+    border-left: 4px solid var(--accent);
+    margin: 12px 0;
+    padding: 8px 16px;
+    background: rgba(26,115,232,0.06);
+    border-radius: 0 8px 8px 0;
+    color: var(--text-secondary);
+  }
+  .page-sheet table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  .page-sheet td, .page-sheet th { border: 1px solid var(--border-color); padding: 8px 10px; min-width: 60px; }
+  .page-sheet th { background: var(--bg-app); font-weight: 600; }
+
+  /* Inserted Images & Doodles */
+  .page-sheet img.doc-img {
+    max-width: 100%;
+    height: auto;
+    display: inline-block;
+    cursor: pointer;
+    transition: outline 0.12s, transform 0.12s;
+    margin: 6px 4px;
+  }
+  .page-sheet img.doc-img.selected-img {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .page-sheet img.frame-rounded { border-radius: 14px; }
+  .page-sheet img.frame-polaroid {
+    background: #ffffff;
+    padding: 10px 10px 30px 10px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    border-radius: 3px;
+  }
+  .page-sheet img.frame-comic {
+    border: 3px solid #111827;
+    box-shadow: 5px 5px 0 #111827;
+    border-radius: 4px;
+  }
+
+  /* Journal & Comic Blocks inside Editor */
+  .comic-panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .comic-box {
+    border: 3px solid #111827;
+    background: #fffbeb;
+    padding: 12px;
+    min-height: 120px;
+    box-shadow: 4px 4px 0 #111827;
+    border-radius: 4px;
+    color: #111827;
+  }
+  .comic-bubble {
+    display: inline-block;
+    border: 2.5px solid #111827;
+    background: #ffffff;
+    color: #111827;
+    padding: 10px 16px;
+    border-radius: 22px;
+    box-shadow: 3px 3px 0 #111827;
+    font-weight: 700;
+    margin: 8px 4px;
+  }
+  .journal-card {
+    border: 2px dashed var(--accent);
+    background: rgba(236,72,153,0.06);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  .washi-tape {
+    height: 14px;
+    border-radius: 4px;
+    margin: 14px 0;
+    opacity: 0.85;
+  }
+
+  /* Floating Image Toolbar */
+  .img-toolbar {
+    position: fixed;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    background: #1f2937;
+    color: #ffffff;
+    padding: 5px 8px;
+    border-radius: 9px;
+    box-shadow: var(--shadow-lg);
+    z-index: 110;
+    flex-wrap: wrap;
+    max-width: 94vw;
+  }
+  .img-toolbar.visible { display: flex; }
+  .img-tb-btn {
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #ffffff;
+    font-size: 11.5px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .img-tb-btn:hover { background: var(--accent); }
+  .img-tb-btn.danger:hover { background: #ef4444; }
+
+  /* Right Side Panel (Keymap + Stickers) */
+  .cheatsheet-panel {
+    width: 295px;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-light);
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    z-index: 12;
+  }
+  .cheatsheet-panel.open { display: flex; }
+  .cs-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 24px;
+    font-size: 12px;
+  }
+  .cs-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin: 12px 0 6px;
+  }
+  .cs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .cs-chip {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 6px 4px; border-radius: 6px; border: 1px solid var(--border-light);
+    background: var(--bg-app); cursor: pointer;
+  }
+  .cs-chip:hover { border-color: var(--accent); background: var(--bg-active); }
+  .cs-glyph { font-size: 17px; font-family: var(--font-indic); font-weight: 600; color: var(--text-primary); }
+  .cs-key { font-size: 10px; color: var(--text-muted); font-family: monospace; margin-top: 1px; }
+
+  .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sticker-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border-light);
+    background: var(--bg-app); cursor: pointer; gap: 4px; font-size: 10.5px; color: var(--text-secondary);
+  }
+  .sticker-btn:hover { border-color: var(--accent); background: var(--bg-active); transform: translateY(-1px); }
+
+  /* On-Screen Virtual Keyboard Dock */
+  .vkb-dock {
+    display: none;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-top: 2px solid var(--border-color);
+    padding: 8px 12px 10px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+    flex-shrink: 0;
+    max-height: 230px;
+    overflow-y: auto;
+    z-index: 18;
+  }
+  .vkb-dock.open { display: flex; }
+  .vkb-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  }
+  .vkb-tabs { display: flex; gap: 4px; }
+  .vkb-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+  .vkb-key {
+    min-width: 38px; height: 36px; padding: 0 7px; border-radius: 6px;
+    border: 1px solid var(--border-color); background: var(--bg-app); color: var(--text-primary);
+    font-family: var(--font-indic); font-size: 16px; cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  }
+  .vkb-key:hover { background: var(--bg-active); border-color: var(--accent); }
+  .vkb-key small { font-size: 9px; font-family: monospace; color: var(--text-muted); margin-top: 2px; }
+
+  /* Floating Phonetic Suggestion Popup */
+  .suggest-popup {
+    position: fixed;
+    display: none;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+    padding: 5px;
+    z-index: 105;
+    min-width: 195px;
+    max-width: 92vw;
+  }
+  .suggest-popup.visible { display: block; }
+  .suggest-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 6px 5px; font-size: 10.5px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border-light); margin-bottom: 4px;
+  }
+  .suggest-raw { font-family: monospace; font-weight: 700; color: var(--accent); font-size: 12px; }
+  .suggest-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .suggest-item {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 7px; border: 1px solid transparent;
+    background: var(--bg-app); color: var(--text-primary);
+    font-family: var(--font-indic); font-size: 15px; cursor: pointer;
+  }
+  .suggest-item:hover, .suggest-item.active { background: var(--accent); color: #ffffff; }
+  .suggest-item .idx { font-size: 10px; font-family: monospace; opacity: 0.75; }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 12px; background: var(--bg-toolbar); border-top: 1px solid var(--border-light);
+    font-size: 11.5px; color: var(--text-secondary); flex-shrink: 0; gap: 10px;
+  }
+  .status-left, .status-right { display: flex; align-items: center; gap: 12px; }
+
+  /* Modal System */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--bg-surface); color: var(--text-primary); border-radius: 12px;
+    width: 100%; max-width: 700px; max-height: 90vh; display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg); overflow: hidden; border: 1px solid var(--border-light);
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 16px; border-bottom: 1px solid var(--border-light); font-weight: 700; font-size: 15px;
+  }
+  .modal-body { padding: 15px 16px; overflow-y: auto; flex: 1; font-size: 13px; line-height: 1.5; }
+  .modal-footer {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    padding: 11px 16px; border-top: 1px solid var(--border-light); background: var(--bg-app);
+  }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+  .form-textarea {
+    width: 100%; min-height: 110px; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);
+    font-family: var(--font-indic); font-size: 15px; line-height: 1.6; resize: vertical;
+  }
+  .form-input {
+    width: 100%; padding: 7px 10px; border-radius: 6px;
+    border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 13px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* Doodle Studio Canvas */
+  .doodle-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px;
+    padding: 8px; background: var(--bg-app); border-radius: 8px; border: 1px solid var(--border-light);
+  }
+  .swatch-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .swatch-dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.22); cursor: pointer;
+  }
+  .swatch-dot.active { box-shadow: 0 0 0 2.5px var(--accent); transform: scale(1.12); }
+  .doodle-canvas-wrap {
+    border: 2px dashed var(--border-color); border-radius: 10px; background: #ffffff;
+    overflow: hidden; touch-action: none; display: flex; justify-content: center;
+  }
+  #doodleCanvas { width: 100%; max-width: 640px; height: 320px; cursor: crosshair; display: block; }
+
+  /* Font Installer List */
+  .font-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; border: 1px solid var(--border-light); border-radius: 8px;
+    background: var(--bg-app); margin-bottom: 6px;
+  }
+  .tpl-card {
+    padding: 12px; border: 1.5px solid var(--border-light); border-radius: 10px;
+    background: var(--bg-app); cursor: pointer; text-align: left;
+    transition: border-color 0.14s, transform 0.1s;
+  }
+  .tpl-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  /* Dropdown Menu */
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-menu {
+    position: absolute; right: 0; top: calc(100% + 4px);
+    background: var(--bg-surface); border: 1px solid var(--border-color);
+    border-radius: 9px; box-shadow: var(--shadow-lg); min-width: 225px; padding: 5px; display: none; z-index: 60;
+  }
+  .dropdown-menu.open { display: block; }
+  .dd-item {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    text-align: left; padding: 8px 11px; border: none; border-radius: 6px;
+    background: transparent; color: var(--text-primary); font-size: 12.5px; cursor: pointer;
+  }
+  .dd-item:hover { background: var(--bg-app); }
+  .dd-sep { height: 1px; background: var(--border-light); margin: 4px 0; }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed; bottom: 38px; left: 50%; transform: translateX(-50%);
+    z-index: 300; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  }
+  .toast {
+    background: #1f2937; color: #ffffff; padding: 8px 16px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 500; box-shadow: var(--shadow-md);
+    animation: fadeInUp 0.18s ease-out;
+  }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .page-sheet { padding: 26px 20px; min-height: 600px; }
+    .docs-sidebar, .cheatsheet-panel { position: absolute; top: 0; bottom: 0; box-shadow: var(--shadow-lg); }
+    .docs-sidebar { left: 0; }
+    .cheatsheet-panel { right: 0; }
+  }
+  @media (max-width: 560px) {
+    .doc-meta-row { display: none; }
+    .hide-xs { display: none !important; }
+    .top-header { padding: 6px 8px; }
+  }
+
+  /* Print Styles (clean PDF export) */
+  @media print {
+    html, body, .app-shell, .workspace, .editor-scroll {
+      height: auto !important; overflow: visible !important; background: #ffffff !important; display: block !important;
+    }
+    .top-header, .format-toolbar, .indic-bar, .find-bar,
+    .docs-sidebar, .cheatsheet-panel, .vkb-dock, .status-bar,
+    .suggest-popup, .img-toolbar, .modal-backdrop, .toast-wrap {
+      display: none !important;
+    }
+    .editor-scroll { padding: 0 !important; }
+    .page-sheet {
+      max-width: 100% !important; min-height: 0 !important;
+      border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+  }
+</style>
+<style id="prism-brand-theme">
+  :root {
+    --bg-app: #eef3fb !important;
+    --bg-surface: #ffffff !important;
+    --bg-toolbar: #f5f8fd !important;
+    --bg-hover: rgba(124, 58, 237, 0.10) !important;
+    --bg-active: rgba(124, 58, 237, 0.18) !important;
+    --border-color: rgba(15, 23, 42, 0.12) !important;
+    --border-light: rgba(15, 23, 42, 0.08) !important;
+    --accent: #7c3aed !important;
+    --accent-hover: #6d28d9 !important;
+  }
+  body.prism-dark, body.theme-dark {
+    --bg-app: #070912 !important;
+    --bg-surface: #0f1320 !important;
+    --bg-toolbar: #131829 !important;
+    --bg-hover: rgba(139, 92, 246, 0.18) !important;
+    --bg-active: rgba(139, 92, 246, 0.28) !important;
+    --text-primary: #f5f7fc !important;
+    --text-secondary: #cbd5e1 !important;
+    --text-muted: #94a3b8 !important;
+    --border-color: rgba(255, 255, 255, 0.12) !important;
+    --border-light: rgba(255, 255, 255, 0.07) !important;
+    --accent: #8b5cf6 !important;
+    --accent-hover: #7c3aed !important;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-left">
+      <button class="btn btn-icon" id="btnToggleDocs" title="Saved Documents & Outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="logo-badge" title="LipiDocs Studio">అ</div>
+      <div class="title-block">
+        <input type="text" id="docTitle" class="doc-title-input" value="Untitled Document" aria-label="Document title">
+        <div class="doc-meta-row">
+          <span><span class="save-dot"></span><span id="saveStatus">Saved offline</span></span>
+          <span>100% Local • Indic + Journal Studio</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-outline hide-xs" id="btnTemplates" title="Journal, Comic & Shloka Templates">Templates</button>
+      <button class="btn btn-outline hide-xs" id="btnNewDoc" title="Create New Document">+ New</button>
+      <div class="dropdown">
+        <button class="btn btn-primary" id="btnExportMenu">Export ▾</button>
+        <div class="dropdown-menu" id="exportDropdown">
+          <button class="dd-item" data-export="pdf"><span>Print / Save as PDF</span><span style="color:var(--text-muted)">Ctrl+P</span></button>
+          <button class="dd-item" data-export="doc"><span>Word Document (.doc)</span></button>
+          <button class="dd-item" data-export="html"><span>Web Page (.html)</span></button>
+          <button class="dd-item" data-export="md"><span>Markdown (.md)</span></button>
+          <button class="dd-item" data-export="txt"><span>Plain Text (.txt)</span></button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" id="btnImportFile"><span>Import .txt / .html / .md</span></button>
+          <button class="dd-item" id="btnBackupJson"><span>Backup All Docs (.json)</span></button>
+          <button class="dd-item" id="btnRestoreJson"><span>Restore Backup (.json)</span></button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" id="btnCopyRich"><span>Copy All Text</span></button>
+        </div>
+      </div>
+      <input type="file" id="fileImportInput" accept=".txt,.html,.htm,.md" style="display:none">
+      <input type="file" id="jsonRestoreInput" accept=".json" style="display:none">
+      <input type="file" id="imgUploadInput" accept="image/*" multiple style="display:none">
+      <button class="btn btn-icon" id="btnThemeToggle" title="Quick Dark/Light Mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn btn-icon hide-xs" id="btnShortcuts" title="Shortcuts & Help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Formatting Toolbar (Crisp Inline SVGs) -->
+  <div class="format-toolbar" role="toolbar" aria-label="Formatting toolbar">
+    <button class="tb-btn" data-cmd="undo" title="Undo (Ctrl+Z)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="redo" title="Redo (Ctrl+Y)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+    </button>
+    <button class="tb-btn" id="btnPrintToolbar" title="Print / Save PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+    <div class="tb-sep"></div>
+    <select class="tb-select" id="selBlock" title="Text style">
+      <option value="P">Normal</option>
+      <option value="H1">Heading 1</option>
+      <option value="H2">Heading 2</option>
+      <option value="H3">Heading 3</option>
+      <option value="BLOCKQUOTE">Quote</option>
+    </select>
+    <select class="tb-select" id="selFont" title="Font family" style="max-width:155px">
+      <optgroup label="Indic Fonts">
+        <option value='var(--font-indic)'>Indic Sans (Default)</option>
+        <option value='"Noto Serif Telugu", "Noto Serif Devanagari", "Noto Serif Tamil", Georgia, serif'>Indic Serif</option>
+        <option value='"Noto Sans Telugu", "Lohit Telugu", "Gautami", "Nirmala UI", sans-serif'>Telugu Classic</option>
+        <option value='"Noto Sans Devanagari", "Lohit Devanagari", "Mangal", sans-serif'>Devanagari Clean</option>
+        <option value='"Noto Sans Tamil", "Lohit Tamil", "Latha", sans-serif'>Tamil Clean</option>
+        <option value='"Noto Sans Kannada", "Lohit Kannada", "Tunga", sans-serif'>Kannada Clean</option>
+      </optgroup>
+      <optgroup label="Comic &amp; Doodle Fonts">
+        <option value='"Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive'>Comic Book</option>
+        <option value='"Impact", "Bangers", "Arial Black", sans-serif'>Comic Headline</option>
+        <option value='"Segoe Print", "Bradley Hand", "Purisa", cursive'>Sketch Marker</option>
+      </optgroup>
+      <optgroup label="Girly &amp; Journal Fonts">
+        <option value='"Segoe Script", "Snell Roundhand", "URW Chancery L", cursive'>Sweet Script</option>
+        <option value='"Kristen ITC", "Ink Free", "Chilanka", "Comic Sans MS", cursive'>Cute Diary</option>
+        <option value='"Gabriola", "Apple Chancery", "Georgia", serif'>Calligraphy Rose</option>
+        <option value='"Trebuchet MS", "Ubuntu", "Quicksand", sans-serif'>Kawaii Rounded</option>
+      </optgroup>
+      <optgroup label="Standard">
+        <option value='"Georgia", "Times New Roman", serif'>Classic Serif</option>
+        <option value='"JetBrains Mono", "DejaVu Sans Mono", monospace'>Monospace</option>
+      </optgroup>
+      <optgroup label="My Installed Fonts" id="customFontsGroup"></optgroup>
+    </select>
+    <button class="tb-btn" id="btnFontManager" title="Install Custom .TTF / .OTF / .WOFF Fonts" style="font-weight:600;color:var(--accent);">+Font</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" id="btnFontDec" title="Decrease font size">−</button>
+    <select class="tb-select" id="selSize" title="Font size" style="width:52px">
+      <option value="12px">12</option>
+      <option value="14px">14</option>
+      <option value="16px" selected>16</option>
+      <option value="18px">18</option>
+      <option value="20px">20</option>
+      <option value="24px">24</option>
+      <option value="28px">28</option>
+      <option value="36px">36</option>
+      <option value="44px">44</option>
+    </select>
+    <button class="tb-btn" id="btnFontInc" title="Increase font size">+</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" data-cmd="bold" id="tbBold" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button class="tb-btn" data-cmd="italic" id="tbItalic" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button class="tb-btn" data-cmd="underline" id="tbUnderline" title="Underline (Ctrl+U)"><u>U</u></button>
+    <button class="tb-btn" data-cmd="strikeThrough" id="tbStrike" title="Strikethrough"><s>S</s></button>
+    <div class="tb-color-wrap" title="Text color">
+      <button class="tb-btn" type="button" style="flex-direction:column;line-height:1;">
+        <span style="font-weight:700;font-size:13px;">A</span>
+        <span class="color-bar" id="foreColorBar" style="background:#111827;"></span>
+      </button>
+      <input type="color" id="inpForeColor" value="#111827" aria-label="Text color">
+    </div>
+    <div class="tb-color-wrap" title="Highlight color">
+      <button class="tb-btn" type="button" style="flex-direction:column;line-height:1;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span class="color-bar" id="hiliteColorBar" style="background:#fef08a;"></span>
+      </button>
+      <input type="color" id="inpHiliteColor" value="#fef08a" aria-label="Highlight color">
+    </div>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" data-cmd="justifyLeft" title="Align left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="justifyCenter" title="Align center">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="justifyRight" title="Align right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="justifyFull" title="Justify">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <select class="tb-select" id="selLineHeight" title="Line spacing" style="width:58px">
+      <option value="1.3">1.3×</option>
+      <option value="1.5">1.5×</option>
+      <option value="1.7" selected>1.7×</option>
+      <option value="2.0">2.0×</option>
+    </select>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" data-cmd="insertUnorderedList" title="Bullet list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="insertOrderedList" title="Numbered list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="outdent" title="Decrease indent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="indent" title="Increase indent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></svg>
+    </button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" id="btnInsertImage" title="Insert Image (or drag & drop onto page)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    </button>
+    <button class="tb-btn" id="btnOpenDoodle" title="Doodle & Sketch Pad">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>
+    </button>
+    <button class="tb-btn" id="btnInsertTable" title="Insert table">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+    </button>
+    <button class="tb-btn" id="btnInsertLink" title="Insert link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </button>
+    <button class="tb-btn" id="btnDateStamp" title="Insert Today's Date">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="insertHorizontalRule" title="Horizontal divider">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"/></svg>
+    </button>
+    <button class="tb-btn" id="btnFindToggle" title="Find & Replace (Ctrl+F)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="removeFormat" title="Clear formatting">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/><line x1="3" y1="21" x2="21" y2="3"/></svg>
+    </button>
+  </div>
+
+  <!-- Indic Typing + Journal/Comic Theme Bar -->
+  <div class="indic-bar">
+    <div class="indic-group">
+      <button class="indic-toggle-btn" id="btnIndicToggle" title="Toggle Indic/English (Ctrl+Space or F9)">
+        <span class="status-pill"></span>
+        <span id="indicToggleLabel">తెలుగు • ON</span>
+      </button>
+      <select class="tb-select" id="selLang" title="Choose Indic Language">
+        <option value="te">Telugu (తెలుగు)</option>
+        <option value="deva">Sanskrit / Hindi (देवनागरी)</option>
+        <option value="ta">Tamil (தமிழ்)</option>
+        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+        <option value="ml">Malayalam (മലയാളം)</option>
+        <option value="bn">Bengali (বাংলা)</option>
+        <option value="gu">Gujarati (ગુજરાતી)</option>
+        <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+        <option value="or">Odia (ଓଡ଼ିଆ)</option>
+      </select>
+      <select class="tb-select" id="selScheme" title="Phonetic Typing Mode">
+        <option value="google">Google Phonetic</option>
+        <option value="baraha">Baraha / ITRANS</option>
+      </select>
+      <select class="tb-select" id="selTheme" title="App & Journal Theme">
+        <option value="classic">Theme: Classic Docs</option>
+        <option value="kawaii">Theme: Kawaii Blush</option>
+        <option value="lavender">Theme: Lavender Diary</option>
+        <option value="mint">Theme: Mint Aesthetic</option>
+        <option value="comic">Theme: Comic Book</option>
+        <option value="vintage">Theme: Vintage Diary</option>
+        <option value="dark">Theme: Dark Studio</option>
+      </select>
+      <select class="tb-select" id="selPaper" title="Page Paper Style">
+        <option value="plain">Paper: Plain</option>
+        <option value="lined">Paper: Lined</option>
+        <option value="dots">Paper: Dot Grid</option>
+        <option value="grid">Paper: Graph</option>
+        <option value="comic">Paper: Comic</option>
+      </select>
+    </div>
+    <div class="indic-group">
+      <button class="btn btn-outline btn-sm" id="btnOpenConverter" title="Bulk Transliterate (Lekhini style)">Transliterate</button>
+      <button class="btn btn-outline btn-sm" id="btnScriptConvert" title="Convert Script (Devanagari ↔ Telugu)">Script</button>
+      <button class="btn btn-outline btn-sm" id="btnStickersPanel" title="Cute Stickers, Washi Tape & Comic Bubbles">Stickers</button>
+      <button class="btn btn-outline btn-sm" id="btnToggleVkb" title="On-Screen Keyboard">Keyboard</button>
+      <button class="btn btn-outline btn-sm" id="btnToggleCheat" title="Phonetic Keymap Guide">Keymap</button>
+    </div>
+  </div>
+
+  <!-- Find & Replace Bar -->
+  <div class="find-bar" id="findBar">
+    <input type="text" class="find-input" id="findInput" placeholder="Find text…">
+    <input type="text" class="find-input" id="replaceInput" placeholder="Replace with…">
+    <button class="btn btn-outline btn-sm" id="btnFindNext">Next</button>
+    <button class="btn btn-outline btn-sm" id="btnReplaceOne">Replace</button>
+    <button class="btn btn-outline btn-sm" id="btnReplaceAll">Replace All</button>
+    <span id="findCount" style="color:var(--text-muted);font-size:11.5px;"></span>
+    <button class="btn btn-sm" id="btnCloseFind" style="margin-left:auto;">✕</button>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar (Documents & Outline) -->
+    <aside class="docs-sidebar" id="docsSidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-sidebartab="docs">Documents</button>
+        <button class="sidebar-tab" data-sidebartab="outline">Outline</button>
+      </div>
+      <div class="sidebar-pane active" id="paneDocs">
+        <div class="sidebar-header">
+          <span>Saved Locally</span>
+          <button class="btn btn-primary btn-sm" id="btnSidebarNew">+ New</button>
+        </div>
+        <input type="text" class="sidebar-search" id="docSearch" placeholder="Search documents…">
+        <div class="doc-list" id="docList"></div>
+      </div>
+      <div class="sidebar-pane" id="paneOutline">
+        <div class="sidebar-header"><span>Headings</span></div>
+        <div class="outline-list" id="outlineList"></div>
+      </div>
+    </aside>
+
+    <!-- Document Page Editor -->
+    <main class="editor-scroll" id="editorScroll">
+      <article
+        id="editor"
+        class="page-sheet"
+        contenteditable="true"
+        spellcheck="false"
+        aria-label="Document editor"
+      ></article>
+    </main>
+
+    <!-- Right Panel (Keymap & Stickers/Journal Elements) -->
+    <aside class="cheatsheet-panel" id="cheatsheetPanel">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-righttab="keymap" id="tabBtnKeymap">Keymap</button>
+        <button class="sidebar-tab" data-righttab="stickers" id="tabBtnStickers">Stickers &amp; Comic</button>
+        <button class="btn btn-icon btn-sm" id="btnCloseCheat" style="margin:4px;">✕</button>
+      </div>
+      <div class="cs-body" id="csBody"></div>
+      <div class="cs-body" id="stickersBody" style="display:none;"></div>
+    </aside>
+  </div>
+
+  <!-- On-Screen Virtual Keyboard Dock -->
+  <section class="vkb-dock" id="vkbDock" aria-label="On-screen Indic keyboard">
+    <div class="vkb-header">
+      <span id="vkbTitle">Telugu Virtual Keyboard</span>
+      <div class="vkb-tabs">
+        <button class="btn btn-outline btn-sm" data-vkbtab="vowels">Vowels &amp; Matras</button>
+        <button class="btn btn-outline btn-sm" data-vkbtab="consonants">Consonants</button>
+        <button class="btn btn-outline btn-sm" data-vkbtab="symbols">Symbols &amp; Digits</button>
+        <button class="btn btn-sm" id="btnCloseVkb">✕</button>
+      </div>
+    </div>
+    <div id="vkbKeys"></div>
+  </section>
+
+  <!-- Status Bar -->
+  <footer class="status-bar">
+    <div class="status-left">
+      <span id="statWords">0 words</span>
+      <span id="statChars">0 characters</span>
+      <span id="statRead" class="hide-xs">0 min read</span>
+      <select class="tb-select hide-xs" id="selPageWidth" title="Page width" style="height:22px;font-size:11px;">
+        <option value="816px">A4 Page</option>
+        <option value="620px">A5 Journal</option>
+        <option value="980px">Wide Page</option>
+      </select>
+    </div>
+    <div class="status-right">
+      <span id="statBuffer"></span>
+      <span id="statMode">Telugu • Google Phonetic</span>
+    </div>
+  </footer>
+</div>
+
+<!-- Floating Phonetic Suggestion Popup -->
+<div class="suggest-popup" id="suggestPopup" role="listbox" aria-label="Phonetic suggestions">
+  <div class="suggest-header">
+    <span>Typing: <span class="suggest-raw" id="suggestRaw"></span></span>
+    <span>Space/1-5 • Esc</span>
+  </div>
+  <div class="suggest-list" id="suggestList"></div>
+</div>
+
+<!-- Floating Image Controls Toolbar -->
+<div class="img-toolbar" id="imgToolbar">
+  <button class="img-tb-btn" data-imgw="25%">25%</button>
+  <button class="img-tb-btn" data-imgw="50%">50%</button>
+  <button class="img-tb-btn" data-imgw="75%">75%</button>
+  <button class="img-tb-btn" data-imgw="100%">Full</button>
+  <button class="img-tb-btn" data-imgalign="left">Left</button>
+  <button class="img-tb-btn" data-imgalign="center">Center</button>
+  <button class="img-tb-btn" data-imgalign="right">Right</button>
+  <button class="img-tb-btn" data-imgframe="none">Plain</button>
+  <button class="img-tb-btn" data-imgframe="rounded">Round</button>
+  <button class="img-tb-btn" data-imgframe="polaroid">Polaroid</button>
+  <button class="img-tb-btn" data-imgframe="comic">Comic</button>
+  <button class="img-tb-btn danger" id="btnDelSelectedImg">Delete</button>
+</div>
+
+<!-- Bulk Transliterate Modal -->
+<div class="modal-backdrop" id="modalConverter">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Bulk Phonetic Transliterator (Lekhini Style)</span>
+      <button class="btn btn-icon btn-sm" data-close="modalConverter">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Type or paste English phonetic text below:</label>
+      <textarea class="form-textarea" id="convInput" placeholder="Example: namaskaram! telugu sahityam, sanskritam, tamil thiruppavai..."></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12px;color:var(--text-muted);" id="convLangLabel">Output: Telugu</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" id="btnConvSample">Load Sample</button>
+          <button class="btn btn-outline btn-sm" id="btnConvCopy">Copy Output</button>
+        </div>
+      </div>
+      <textarea class="form-textarea" id="convOutput" readonly style="background:var(--bg-app);"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalConverter">Close</button>
+      <button class="btn btn-primary" id="btnConvInsert">Insert into Document</button>
+    </div>
+  </div>
+</div>
+
+<!-- Script Converter Modal -->
+<div class="modal-backdrop" id="modalScriptConvert">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Indic-to-Indic Script Converter</span>
+      <button class="btn btn-icon btn-sm" data-close="modalScriptConvert">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label class="form-label">Source Script</label>
+          <select class="form-input" id="scFrom">
+            <option value="deva">Sanskrit / Hindi (देवनागरी)</option>
+            <option value="te">Telugu (తెలుగు)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="kn">Kannada (ಕನ್ನಡ)</option>
+            <option value="ml">Malayalam (മലയാളം)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+            <option value="gu">Gujarati (ગુજરાતી)</option>
+            <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="or">Odia (ଓଡ଼ିଆ)</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Target Script</label>
+          <select class="form-input" id="scTo">
+            <option value="te" selected>Telugu (తెలుగు)</option>
+            <option value="deva">Sanskrit / Hindi (देवनागरी)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="kn">Kannada (ಕನ್ನಡ)</option>
+            <option value="ml">Malayalam (മലയാളം)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+            <option value="gu">Gujarati (ગુજરાતી)</option>
+            <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="or">Odia (ଓଡ଼ିଆ)</option>
+          </select>
+        </div>
+      </div>
+      <label class="form-label">Source Text:</label>
+      <textarea class="form-textarea" id="scInput" placeholder="Paste text in source script (e.g. श्रीराम जय राम)..."></textarea>
+      <label class="form-label" style="margin-top:10px;">Converted Output:</label>
+      <textarea class="form-textarea" id="scOutput" readonly style="background:var(--bg-app);"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnScCopy">Copy Output</button>
+      <button class="btn btn-outline" data-close="modalScriptConvert">Close</button>
+      <button class="btn btn-primary" id="btnScInsert">Insert into Document</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Font Installer Modal -->
+<div class="modal-backdrop" id="modalFonts">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Custom Font Installer (TTF / OTF / WOFF / WOFF2)</span>
+      <button class="btn btn-icon btn-sm" data-close="modalFonts">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;color:var(--text-secondary);">
+        Install any downloaded Telugu, Sanskrit, Comic, Girly, or Handwriting font file (<code>.ttf</code>, <code>.otf</code>, <code>.woff</code>, <code>.woff2</code>). Fonts are stored locally inside your browser offline database and added to the Font menu immediately.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn btn-primary" id="btnUploadFontFile">+ Install Font File(s) from Computer</button>
+        <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" multiple style="display:none">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <input type="text" class="form-input" id="sysFontNameInput" placeholder="Or type a Windows/Ubuntu installed font name (e.g. Mandali, Pacifico, Comic Neue)">
+        <button class="btn btn-outline" id="btnAddSysFont" style="flex-shrink:0;">Add System Font</button>
+      </div>
+      <div class="cs-section-title" style="margin-top:4px;">Your Installed Fonts</div>
+      <div id="installedFontsList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" data-close="modalFonts">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Doodle & Sketch Studio Modal -->
+<div class="modal-backdrop" id="modalDoodle">
+  <div class="modal-card" style="max-width:720px;">
+    <div class="modal-header">
+      <span>Doodle &amp; Sketch Studio (Insert Freehand Art into Page)</span>
+      <button class="btn btn-icon btn-sm" data-close="modalDoodle">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="doodle-toolbar">
+        <button class="btn btn-outline btn-sm active" data-dtool="pen">Pen</button>
+        <button class="btn btn-outline btn-sm" data-dtool="highlighter">Highlighter</button>
+        <button class="btn btn-outline btn-sm" data-dtool="heart">Heart Stamp</button>
+        <button class="btn btn-outline btn-sm" data-dtool="star">Star Stamp</button>
+        <button class="btn btn-outline btn-sm" data-dtool="eraser">Eraser</button>
+        <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;">
+          Size <input type="range" id="doodleSize" min="2" max="24" value="4" style="width:70px;">
+        </label>
+        <button class="btn btn-outline btn-sm" id="btnDoodleUndo">Undo</button>
+        <button class="btn btn-outline btn-sm" id="btnDoodleClear">Clear</button>
+      </div>
+      <div class="swatch-row" id="doodleSwatches" style="margin-bottom:10px;"></div>
+      <div class="doodle-canvas-wrap">
+        <canvas id="doodleCanvas" width="640" height="320"></canvas>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalDoodle">Cancel</button>
+      <button class="btn btn-primary" id="btnInsertDoodle">Insert Doodle into Page</button>
+    </div>
+  </div>
+</div>
+
+<!-- Templates Gallery Modal -->
+<div class="modal-backdrop" id="modalTemplates">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Templates — Journals, Comics &amp; Indic Study Sheets</span>
+      <button class="btn btn-icon btn-sm" data-close="modalTemplates">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2" id="templatesGrid"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalTemplates">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Insert Table Modal -->
+<div class="modal-backdrop" id="modalTable">
+  <div class="modal-card" style="max-width:360px;">
+    <div class="modal-header">
+      <span>Insert Table</span>
+      <button class="btn btn-icon btn-sm" data-close="modalTable">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div>
+          <label class="form-label">Rows</label>
+          <input type="number" class="form-input" id="tblRows" min="1" max="20" value="3">
+        </div>
+        <div>
+          <label class="form-label">Columns</label>
+          <input type="number" class="form-input" id="tblCols" min="1" max="10" value="3">
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;">
+        <input type="checkbox" id="tblHeader" checked> Include header row
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalTable">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmTable">Insert</button>
+    </div>
+  </div>
+</div>
+
+<!-- Insert Link Modal -->
+<div class="modal-backdrop" id="modalLink">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-header">
+      <span>Insert Link</span>
+      <button class="btn btn-icon btn-sm" data-close="modalLink">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Link Text</label>
+      <input type="text" class="form-input" id="linkText" placeholder="e.g. My Journal Link" style="margin-bottom:10px;">
+      <label class="form-label">URL</label>
+      <input type="url" class="form-input" id="linkUrl" placeholder="https://example.com">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalLink">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmLink">Insert Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shortcuts & Help Modal -->
+<div class="modal-backdrop" id="modalHelp">
+  <div class="modal-card" style="max-width:540px;">
+    <div class="modal-header">
+      <span>Keyboard Shortcuts &amp; Quick Guide</span>
+      <button class="btn btn-icon btn-sm" data-close="modalHelp">✕</button>
+    </div>
+    <div class="modal-body">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <tr><td style="padding:6px;border-bottom:1px solid var(--border-light);"><b>Ctrl + Space</b> or <b>F9</b></td><td style="padding:6px;border-bottom:1px solid var(--border-light);">Toggle Indic ↔ English typing</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid var(--border-light);"><b>Space / Enter / punctuation</b></td><td style="padding:6px;border-bottom:1px solid var(--border-light);">Convert &amp; commit active phonetic word</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid var(--border-light);"><b>1 – 5</b> (popup open)</td><td style="padding:6px;border-bottom:1px solid var(--border-light);">Pick alternate suggestion</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid var(--border-light);"><b>Esc</b> (popup open)</td><td style="padding:6px;border-bottom:1px solid var(--border-light);">Keep word in plain English</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid var(--border-light);"><b>Drag &amp; Drop / Ctrl+V</b></td><td style="padding:6px;border-bottom:1px solid var(--border-light);">Drop or paste images directly onto the page</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid var(--border-light);"><b>Click any image</b></td><td style="padding:6px;border-bottom:1px solid var(--border-light);">Resize, align, or add Polaroid / Comic frame</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid var(--border-light);"><b>Ctrl + F</b> / <b>Ctrl + S</b> / <b>Ctrl + P</b></td><td style="padding:6px;border-bottom:1px solid var(--border-light);">Find &amp; Replace / Save / Print or Export PDF</td></tr>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" data-close="modalHelp">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================
+     1. INDIC UNICODE SCRIPT DEFINITIONS (9 Scripts, Offline)
+     ========================================================= */
+  const SCRIPTS = {
+    te: {
+      name: 'Telugu', native: 'తెలుగు', base: 0x0C00, virama: '\u0C4D',
+      anusvara: '\u0C02', visarga: '\u0C03', chandrabindu: '\u0C01',
+      om: 'ఓం', danda: '।', ddanda: '॥',
+      vowels: { a:'అ', aa:'ఆ', i:'ఇ', ii:'ఈ', u:'ఉ', uu:'ఊ', r:'ఋ', rr:'ౠ', e:'ఎ', ee:'ఏ', ai:'ఐ', o:'ఒ', oo:'ఓ', au:'ఔ' },
+      matras: { a:'', aa:'ా', i:'ి', ii:'ీ', u:'ు', uu:'ూ', r:'ృ', rr:'ౄ', e:'ె', ee:'ే', ai:'ై', o:'ొ', oo:'ో', au:'ౌ' },
+      cons: { k:'క', kh:'ఖ', g:'గ', gh:'ఘ', ng:'ఙ', c:'చ', ch:'చ', chh:'ఛ', j:'జ', jh:'ఝ', ny:'ఞ', T:'ట', Th:'ఠ', D:'డ', Dh:'ఢ', N:'ణ', t:'త', th:'థ', d:'ద', dh:'ధ', n:'న', p:'ప', ph:'ఫ', b:'బ', bh:'భ', m:'మ', y:'య', r:'ర', l:'ల', v:'వ', w:'వ', sh:'శ', Sh:'ష', s:'స', h:'హ', L:'ళ', R:'ఱ', ksh:'క్ష', jn:'జ్ఞ' },
+      digits: '౦౧౨౩౪౫౬౭౮౯'
+    },
+    deva: {
+      name: 'Sanskrit / Hindi', native: 'देवनागरी', base: 0x0900, virama: '\u094D',
+      anusvara: '\u0902', visarga: '\u0903', chandrabindu: '\u0901',
+      om: 'ॐ', danda: '।', ddanda: '॥',
+      vowels: { a:'अ', aa:'आ', i:'इ', ii:'ई', u:'उ', uu:'ऊ', r:'ऋ', rr:'ॠ', e:'ए', ee:'ए', ai:'ऐ', o:'ओ', oo:'ओ', au:'औ' },
+      matras: { a:'', aa:'ा', i:'ि', ii:'ी', u:'ु', uu:'ू', r:'ृ', rr:'ॄ', e:'े', ee:'े', ai:'ै', o:'ो', oo:'ो', au:'ौ' },
+      cons: { k:'क', kh:'ख', g:'ग', gh:'घ', ng:'ङ', c:'च', ch:'च', chh:'छ', j:'ज', jh:'झ', ny:'ञ', T:'ट', Th:'ठ', D:'ड', Dh:'ढ', N:'ण', t:'त', th:'थ', d:'द', dh:'ध', n:'न', p:'प', ph:'फ', b:'ब', bh:'भ', m:'म', y:'य', r:'र', l:'ल', v:'व', w:'व', sh:'श', Sh:'ष', s:'स', h:'ह', L:'ळ', R:'ऱ', ksh:'क्ष', jn:'ज्ञ' },
+      digits: '०१२३४५६७८९'
+    },
+    ta: {
+      name: 'Tamil', native: 'தமிழ்', base: 0x0B80, virama: '\u0BCD',
+      anusvara: '\u0B82', visarga: '\u0B83', chandrabindu: '\u0B82',
+      om: 'ஓம்', danda: '।', ddanda: '॥',
+      vowels: { a:'அ', aa:'ஆ', i:'இ', ii:'ஈ', u:'உ', uu:'ஊ', r:'ரு', rr:'ரூ', e:'எ', ee:'ஏ', ai:'ஐ', o:'ஒ', oo:'ஓ', au:'ஔ' },
+      matras: { a:'', aa:'ா', i:'ி', ii:'ீ', u:'ு', uu:'ூ', r:'்ரு', rr:'்ரூ', e:'ெ', ee:'ே', ai:'ை', o:'ொ', oo:'ோ', au:'ௌ' },
+      cons: { k:'க', kh:'க', g:'க', gh:'க', ng:'ங', c:'ச', ch:'ச', chh:'ச', j:'ஜ', jh:'ஜ', ny:'ஞ', T:'ட', Th:'ட', D:'ட', Dh:'ட', N:'ண', t:'த', th:'த', d:'த', dh:'த', n:'ந', p:'ப', ph:'ப', b:'ப', bh:'ப', m:'ம', y:'ய', r:'ர', l:'ல', v:'வ', w:'வ', sh:'ஶ', Sh:'ஷ', s:'ஸ', h:'ஹ', L:'ள', R:'ற', zh:'ழ', nn:'ன', ksh:'க்ஷ', jn:'ஜ்ஞ' },
+      digits: '௦௧௨௩௪௫௬௭௮௯'
+    },
+    kn: {
+      name: 'Kannada', native: 'ಕನ್ನಡ', base: 0x0C80, virama: '\u0CCD',
+      anusvara: '\u0C82', visarga: '\u0C83', chandrabindu: '\u0C81',
+      om: 'ಓಂ', danda: '।', ddanda: '॥',
+      vowels: { a:'ಅ', aa:'ಆ', i:'ಇ', ii:'ಈ', u:'ಉ', uu:'ಊ', r:'ಋ', rr:'ೠ', e:'ಎ', ee:'ಏ', ai:'ಐ', o:'ಒ', oo:'ಓ', au:'ಔ' },
+      matras: { a:'', aa:'ಾ', i:'ಿ', ii:'ೀ', u:'ು', uu:'ೂ', r:'ೃ', rr:'ೄ', e:'ೆ', ee:'ೇ', ai:'ೈ', o:'ೊ', oo:'ೋ', au:'ೌ' },
+      cons: { k:'ಕ', kh:'ಖ', g:'ಗ', gh:'ಘ', ng:'ಙ', c:'ಚ', ch:'ಚ', chh:'ಛ', j:'ಜ', jh:'ಝ', ny:'ಞ', T:'ಟ', Th:'ಠ', D:'ಡ', Dh:'ಢ', N:'ಣ', t:'ತ', th:'ಥ', d:'ದ', dh:'ಧ', n:'ನ', p:'ಪ', ph:'ಫ', b:'ಬ', bh:'ಭ', m:'ಮ', y:'ಯ', r:'ರ', l:'ಲ', v:'ವ', w:'ವ', sh:'ಶ', Sh:'ಷ', s:'ಸ', h:'ಹ', L:'ಳ', R:'ಱ', ksh:'ಕ್ಷ', jn:'ಜ್ಞ' },
+      digits: '೦೧೨೩೪೫೬೭೮೯'
+    },
+    ml: {
+      name: 'Malayalam', native: 'മലയാളം', base: 0x0D00, virama: '\u0D4D',
+      anusvara: '\u0D02', visarga: '\u0D03', chandrabindu: '\u0D01',
+      om: 'ഓം', danda: '।', ddanda: '॥',
+      vowels: { a:'അ', aa:'ആ', i:'ഇ', ii:'ഈ', u:'ഉ', uu:'ഊ', r:'ഋ', rr:'ൠ', e:'എ', ee:'ഏ', ai:'ഐ', o:'ഒ', oo:'ഓ', au:'ഔ' },
+      matras: { a:'', aa:'ാ', i:'ി', ii:'ീ', u:'ു', uu:'ൂ', r:'ൃ', rr:'ൄ', e:'െ', ee:'േ', ai:'ൈ', o:'ൊ', oo:'ോ', au:'ൌ' },
+      cons: { k:'ക', kh:'ഖ', g:'ഗ', gh:'ഘ', ng:'ങ', c:'ച', ch:'ച', chh:'ഛ', j:'ജ', jh:'ഝ', ny:'ഞ', T:'ട', Th:'ഠ', D:'ഡ', Dh:'ഢ', N:'ണ', t:'ത', th:'ഥ', d:'ദ', dh:'ധ', n:'ന', p:'പ', ph:'ഫ', b:'ബ', bh:'ഭ', m:'മ', y:'യ', r:'ര', l:'ല', v:'വ', w:'വ', sh:'ശ', Sh:'ഷ', s:'സ', h:'ഹ', L:'ള', R:'റ', zh:'ഴ', ksh:'ക്ഷ', jn:'ജ്ഞ' },
+      digits: '൦൧൨൩൪൫൬൭൮൯'
+    },
+    bn: {
+      name: 'Bengali', native: 'বাংলা', base: 0x0980, virama: '\u09CD',
+      anusvara: '\u0982', visarga: '\u0983', chandrabindu: '\u0981',
+      om: 'ওঁ', danda: '।', ddanda: '॥',
+      vowels: { a:'অ', aa:'আ', i:'ই', ii:'ঈ', u:'উ', uu:'ঊ', r:'ঋ', rr:'ৠ', e:'এ', ee:'এ', ai:'ঐ', o:'ও', oo:'ও', au:'ঔ' },
+      matras: { a:'', aa:'া', i:'ি', ii:'ী', u:'ু', uu:'ূ', r:'ৃ', rr:'ৄ', e:'ে', ee:'ে', ai:'ৈ', o:'ো', oo:'ো', au:'ৌ' },
+      cons: { k:'ক', kh:'খ', g:'গ', gh:'ঘ', ng:'ঙ', c:'চ', ch:'চ', chh:'ছ', j:'জ', jh:'ঝ', ny:'ঞ', T:'ট', Th:'ঠ', D:'ড', Dh:'ঢ', N:'ণ', t:'ত', th:'থ', d:'দ', dh:'ধ', n:'ন', p:'প', ph:'ফ', b:'ব', bh:'ভ', m:'ম', y:'য', r:'র', l:'ল', v:'ব', w:'ব', sh:'শ', Sh:'ষ', s:'স', h:'হ', L:'ল', R:'ড়', ksh:'ক্ষ', jn:'জ্ঞ' },
+      digits: '০১২৩৪৫৬৭৮৯'
+    },
+    gu: {
+      name: 'Gujarati', native: 'ગુજરાતી', base: 0x0A80, virama: '\u0ACD',
+      anusvara: '\u0A82', visarga: '\u0A83', chandrabindu: '\u0A81',
+      om: 'ૐ', danda: '।', ddanda: '॥',
+      vowels: { a:'અ', aa:'આ', i:'ઇ', ii:'ઈ', u:'ઉ', uu:'ઊ', r:'ઋ', rr:'ૠ', e:'એ', ee:'એ', ai:'ઐ', o:'ઓ', oo:'ઓ', au:'ઔ' },
+      matras: { a:'', aa:'ા', i:'િ', ii:'ી', u:'ુ', uu:'ૂ', r:'ૃ', rr:'ૄ', e:'ે', ee:'ે', ai:'ૈ', o:'ો', oo:'ો', au:'ૌ' },
+      cons: { k:'ક', kh:'ખ', g:'ગ', gh:'ઘ', ng:'ઙ', c:'ચ', ch:'ચ', chh:'છ', j:'જ', jh:'ઝ', ny:'ઞ', T:'ટ', Th:'ઠ', D:'ડ', Dh:'ઢ', N:'ણ', t:'ત', th:'થ', d:'દ', dh:'ધ', n:'ન', p:'પ', ph:'ફ', b:'બ', bh:'ભ', m:'મ', y:'ય', r:'ર', l:'લ', v:'વ', w:'વ', sh:'શ', Sh:'ષ', s:'સ', h:'હ', L:'ળ', R:'ર', ksh:'ક્ષ', jn:'જ્ઞ' },
+      digits: '૦૧૨૩૪૫૬૭૮૯'
+    },
+    pa: {
+      name: 'Punjabi', native: 'ਪੰਜਾਬੀ', base: 0x0A00, virama: '\u0A4D',
+      anusvara: '\u0A02', visarga: '\u0A03', chandrabindu: '\u0A01',
+      om: 'ਓੰ', danda: '।', ddanda: '॥',
+      vowels: { a:'ਅ', aa:'ਆ', i:'ਇ', ii:'ਈ', u:'ਉ', uu:'ਊ', r:'ਰ', rr:'ਰ', e:'ਏ', ee:'ਏ', ai:'ਐ', o:'ਓ', oo:'ਓ', au:'ਔ' },
+      matras: { a:'', aa:'ਾ', i:'ਿ', ii:'ੀ', u:'ੁ', uu:'ੂ', r:'', rr:'', e:'ੇ', ee:'ੇ', ai:'ੈ', o:'ੋ', oo:'ੋ', au:'ੌ' },
+      cons: { k:'ਕ', kh:'ਖ', g:'ਗ', gh:'ਘ', ng:'ਙ', c:'ਚ', ch:'ਚ', chh:'ਛ', j:'ਜ', jh:'ਝ', ny:'ਞ', T:'ਟ', Th:'ਠ', D:'ਡ', Dh:'ਢ', N:'ਣ', t:'ਤ', th:'ਥ', d:'ਦ', dh:'ਧ', n:'ਨ', p:'ਪ', ph:'ਫ', b:'ਬ', bh:'ਭ', m:'ਮ', y:'ਯ', r:'ਰ', l:'ਲ', v:'ਵ', w:'ਵ', sh:'ਸ਼', Sh:'ਸ਼', s:'ਸ', h:'ਹ', L:'ਲ਼', R:'ੜ', ksh:'ਕਸ਼', jn:'ਗ੍ਯ' },
+      digits: '੦੧੨੩੪੫੬੭੮੯'
+    },
+    or: {
+      name: 'Odia', native: 'ଓଡ଼ିଆ', base: 0x0B00, virama: '\u0B4D',
+      anusvara: '\u0B02', visarga: '\u0B03', chandrabindu: '\u0B01',
+      om: 'ଓଁ', danda: '।', ddanda: '॥',
+      vowels: { a:'ଅ', aa:'ଆ', i:'ଇ', ii:'ଈ', u:'ଉ', uu:'ଊ', r:'ଋ', rr:'ୠ', e:'ଏ', ee:'ଏ', ai:'ଐ', o:'ଓ', oo:'ଓ', au:'ଔ' },
+      matras: { a:'', aa:'ା', i:'ି', ii:'ୀ', u:'ୁ', uu:'ୂ', r:'ୃ', rr:'ୄ', e:'େ', ee:'େ', ai:'ୈ', o:'ୋ', oo:'ୋ', au:'ୌ' },
+      cons: { k:'କ', kh:'ଖ', g:'ଗ', gh:'ଘ', ng:'ଙ', c:'ଚ', ch:'ଚ', chh:'ଛ', j:'ଜ', jh:'ଝ', ny:'ଞ', T:'ଟ', Th:'ଠ', D:'ଡ', Dh:'ଢ', N:'ଣ', t:'ତ', th:'ଥ', d:'ଦ', dh:'ଧ', n:'ନ', p:'ପ', ph:'ଫ', b:'ବ', bh:'ଭ', m:'ମ', y:'ଯ', r:'ର', l:'ଲ', v:'ବ', w:'ବ', sh:'ଶ', Sh:'ଷ', s:'ସ', h:'ହ', L:'ଳ', R:'ଡ଼', ksh:'କ୍ଷ', jn:'ଜ୍ଞ' },
+      digits: '୦୧୨୩୪୫୬୭୮୯'
+    }
+  };
+
+  const WORD_OVERRIDES = {
+    te: {
+      namaskaram:'నమస్కారం', namaste:'నమస్తే', telugu:'తెలుగు', bharat:'భారత్', bharatam:'భారతం',
+      sanskrit:'సంస్కృతం', sanskritam:'సంస్కృతం', sri:'శ్రీ', shri:'శ్రీ', om:'ఓం', guru:'గురు',
+      rama:'రామ', krishna:'కృష్ణ', shiva:'శివ', lakshmi:'లక్ష్మి', saraswati:'సరస్వతి',
+      govinda:'గోవింద', narayana:'నారాయణ', dharma:'ధర్మం', karma:'కర్మ', mantra:'మంత్రం',
+      sloka:'శ్లోకం', shloka:'శ్లోకం', thiruppavai:'తిరుప్పావై', pasuram:'పాశురం', andal:'ఆండాళ్',
+      amma:'అమ్మ', nanna:'నాన్న', dhanyavaadamulu:'ధన్యవాదములు', dhanyavadalu:'ధన్యవాదాలు',
+      bagunnara:'బాగున్నారా', tamil:'తమిళం', hindi:'హిందీ', kannada:'కన్నడ', sahityam:'సాహిత్యం', vidya:'విద్య', shanti:'శాంతి'
+    },
+    deva: {
+      namaste:'नमस्ते', namaskaram:'नमस्कारम्', om:'ॐ', shri:'श्री', sri:'श्री', bharat:'भारत', hindi:'हिन्दी',
+      sanskrit:'संस्कृत', rama:'राम', krishna:'कृष्ण', shiva:'शिव', lakshmi:'लक्ष्मी', saraswati:'सरस्वती',
+      dharma:'धर्म', karma:'कर्म', yoga:'योग', shanti:'शान्ति', mantra:'मन्त्र', shloka:'श्लोक', guru:'गुरु', dhanyavad:'धन्यवाद'
+    },
+    ta: {
+      vanakkam:'வணக்கம்', tamil:'தமிழ்', om:'ஓம்', thiruppavai:'திருப்பாவை', pasuram:'பாசுரம்',
+      andal:'ஆண்டாள்', nandri:'நன்றி', amma:'அம்மா', appa:'அப்பா', guru:'குரு', sri:'ஸ்ரீ', shri:'ஸ்ரீ'
+    },
+    kn: { namaskara:'ನಮಸ್ಕಾರ', kannada:'ಕನ್ನಡ', om:'ಓಂ', sri:'ಶ್ರೀ', shri:'ಶ್ರೀ', dhanyavada:'ಧನ್ಯವಾದ', guru:'ಗುರು', shanti:'ಶಾಂತಿ' },
+    ml: { namaskaram:'നമസ്കാരം', malayalam:'മലയാളം', om:'ഓം', nandi:'നന്ദി', amma:'അമ്മ', guru:'ഗുരു', sri:'ശ്രീ' }
+  };
+
+  /* =========================================================
+     2. PHONETIC TRANSLITERATION ENGINE
+     ========================================================= */
+  function getTokenMaps(lang, scheme) {
+    const s = SCRIPTS[lang] || SCRIPTS.te;
+    const isBaraha = scheme === 'baraha';
+    const consPairs = [
+      ['ksh', s.cons.ksh], ['x', s.cons.ksh],
+      ['jn', s.cons.jn], ['gy', s.cons.jn], ['GN', s.cons.jn],
+      ['chh', s.cons.chh], ['Ch', s.cons.chh],
+      ['kh', s.cons.kh], ['K', s.cons.kh],
+      ['gh', s.cons.gh], ['G', s.cons.gh],
+      ['ng', s.cons.ng], ['~g', s.cons.ng], ['~n', s.cons.ng],
+      ['ch', s.cons.ch], ['c', s.cons.c],
+      ['jh', s.cons.jh], ['J', s.cons.jh],
+      ['ny', s.cons.ny], ['~j', s.cons.ny],
+      ['Th', s.cons.Th], ['TH', s.cons.Th],
+      ['Dh', s.cons.Dh], ['DH', s.cons.Dh],
+      ['th', s.cons.th], ['dh', s.cons.dh],
+      ['ph', s.cons.ph], ['f', s.cons.ph], ['P', s.cons.ph],
+      ['bh', s.cons.bh], ['B', s.cons.bh],
+      ['Sh', s.cons.Sh], ['SH', s.cons.Sh], ['shh', s.cons.Sh],
+      ['sh', s.cons.sh], ['S', s.cons.sh],
+      ['zh', s.cons.zh || s.cons.L],
+      ['nn', s.cons.nn || s.cons.n],
+      ['k', s.cons.k], ['q', s.cons.k], ['g', s.cons.g],
+      ['j', s.cons.j], ['z', s.cons.j],
+      ['T', s.cons.T], ['D', s.cons.D], ['N', s.cons.N],
+      ['t', s.cons.t], ['d', s.cons.d], ['n', s.cons.n],
+      ['p', s.cons.p], ['b', s.cons.b], ['m', s.cons.m],
+      ['y', s.cons.y], ['r', s.cons.r], ['R', s.cons.R || s.cons.r],
+      ['l', s.cons.l], ['L', s.cons.L],
+      ['v', s.cons.v], ['w', s.cons.w], ['V', s.cons.v],
+      ['s', s.cons.s], ['h', s.cons.h]
+    ];
+    consPairs.sort((a, b) => b[0].length - a[0].length);
+
+    const vowelPairs = [
+      ['aa', 'aa'], ['A', 'aa'],
+      ['ee', 'ee'], ['ii', 'ii'], ['I', 'ii'], ['E', 'ee'], ['ea', 'ee'],
+      ['oo', 'oo'], ['uu', 'uu'], ['U', 'uu'], ['O', 'oo'], ['oa', 'oo'],
+      ['ai', 'ai'], ['au', 'au'], ['ou', 'au'],
+      ['RU', 'rr'], ['RR', 'rr'], ['Ru', 'r'], ['Ri', 'r'], ['ru', 'r'],
+      ['a', 'a'], ['i', 'i'], ['u', 'u'], ['e', 'e'], ['o', 'o']
+    ];
+    if (isBaraha) vowelPairs.unshift(['R', 'r']);
+    vowelPairs.sort((a, b) => b[0].length - a[0].length);
+    return { s, consPairs, vowelPairs };
+  }
+
+  function transliterateWord(word, lang, scheme) {
+    if (!word) return '';
+    const s = SCRIPTS[lang] || SCRIPTS.te;
+    if (word === '||') return s.ddanda;
+    if (word === '|') return s.danda;
+    if (word === 'OM' || word === 'AUM') return s.om;
+    if (scheme === 'google') {
+      const ov = WORD_OVERRIDES[lang];
+      const lower = word.toLowerCase();
+      if (ov && ov[lower]) return ov[lower];
+    }
+    const { consPairs, vowelPairs } = getTokenMaps(lang, scheme);
+    let out = '', i = 0, prevWasCons = false;
+    const n = word.length;
+    while (i < n) {
+      const ch = word[i];
+      if (ch === 'M' || (scheme === 'baraha' && ch === '~' && (i + 1 >= n || !/[gnj]/.test(word[i+1])))) {
+        out += s.anusvara; prevWasCons = false; i++; continue;
+      }
+      if (ch === 'H') { out += s.visarga; prevWasCons = false; i++; continue; }
+      if (ch === '^' || (ch === '~' && i + 1 === n)) { out += s.chandrabindu; prevWasCons = false; i++; continue; }
+      if (word.slice(i, i + 2) === '||') { out += s.ddanda; prevWasCons = false; i += 2; continue; }
+      if (ch === '|') { out += s.danda; prevWasCons = false; i++; continue; }
+      if (ch === '`') { if (prevWasCons) out += s.virama; prevWasCons = false; i++; continue; }
+
+      let matched = null;
+      for (const [tok, glyph] of consPairs) {
+        if (word.startsWith(tok, i)) { matched = [tok, glyph]; break; }
+      }
+      if (matched) {
+        if (prevWasCons) out += s.virama;
+        out += matched[1];
+        i += matched[0].length;
+        prevWasCons = true;
+        continue;
+      }
+      let vMatch = null;
+      for (const [tok, key] of vowelPairs) {
+        if (word.startsWith(tok, i)) {
+          if (tok === 'ru' && prevWasCons) continue;
+          vMatch = [tok, key];
+          break;
+        }
+      }
+      if (vMatch) {
+        out += prevWasCons ? (s.matras[vMatch[1]] || '') : (s.vowels[vMatch[1]] || '');
+        i += vMatch[0].length;
+        prevWasCons = false;
+        continue;
+      }
+      out += ch;
+      prevWasCons = false;
+      i++;
+    }
+    if (prevWasCons) {
+      if (scheme === 'google' && /[mn]$/.test(word) && word.length > 2) {
+        out += (word.endsWith('m') && (lang === 'te' || lang === 'kn')) ? s.anusvara : s.virama;
+      } else if (scheme === 'baraha') {
+        out += s.virama;
+      }
+    }
+    return out;
+  }
+
+  function transliterateText(text, lang, scheme) {
+    return text.replace(/[A-Za-z|~^`]+/g, (tok) => transliterateWord(tok, lang, scheme));
+  }
+
+  function getSuggestions(rawWord, lang, scheme) {
+    const list = [];
+    const primary = transliterateWord(rawWord, lang, scheme);
+    if (primary) list.push(primary);
+    const alt1 = transliterateWord(rawWord, lang, scheme === 'google' ? 'baraha' : 'google');
+    if (alt1 && !list.includes(alt1)) list.push(alt1);
+    const s = SCRIPTS[lang] || SCRIPTS.te;
+    if (/m$/.test(rawWord) && primary) {
+      const stripped = primary.replace(new RegExp(s.virama + '$'), '').replace(new RegExp(s.anusvara + '$'), '');
+      const withAnus = stripped.replace(new RegExp(s.cons.m + '$'), '') + s.anusvara;
+      if (withAnus && !list.includes(withAnus)) list.push(withAnus);
+    }
+    if (/[tdnl]/.test(rawWord)) {
+      const retro = rawWord.replace(/t/g, 'T').replace(/d/g, 'D').replace(/n/g, 'N').replace(/l/g, 'L');
+      const rText = transliterateWord(retro, lang, 'baraha');
+      if (rText && !list.includes(rText)) list.push(rText);
+    }
+    if (!list.includes(rawWord)) list.push(rawWord);
+    return list.slice(0, 5);
+  }
+
+  function convertScript(text, fromLang, toLang) {
+    if (fromLang === toLang) return text;
+    const fromBase = SCRIPTS[fromLang].base;
+    const toBase = SCRIPTS[toLang].base;
+    let out = '';
+    for (const ch of text) {
+      const code = ch.charCodeAt(0);
+      if (code >= fromBase && code <= fromBase + 0x7F && ch !== '।' && ch !== '॥') {
+        out += String.fromCharCode(toBase + (code - fromBase));
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  /* =========================================================
+     3. OFFLINE CUSTOM FONT INSTALLER (IndexedDB + FontFace)
+     ========================================================= */
+  const DB_NAME = 'LipiDocsStudioDB';
+  const FONT_STORE = 'customFonts';
+  let fontDB = null;
+  let customFonts = [];
+
+  function openFontDB() {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(FONT_STORE)) {
+            db.createObjectStore(FONT_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => { fontDB = e.target.result; resolve(fontDB); };
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  function dbGetAllFonts() {
+    return new Promise((resolve) => {
+      if (!fontDB) return resolve([]);
+      try {
+        const tx = fontDB.transaction(FONT_STORE, 'readonly');
+        const req = tx.objectStore(FONT_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch (e) { resolve([]); }
+    });
+  }
+
+  function dbSaveFont(fontObj) {
+    return new Promise((resolve) => {
+      if (!fontDB) return resolve(false);
+      try {
+        const tx = fontDB.transaction(FONT_STORE, 'readwrite');
+        tx.objectStore(FONT_STORE).put(fontObj);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  function dbDeleteFont(id) {
+    return new Promise((resolve) => {
+      if (!fontDB) return resolve(false);
+      try {
+        const tx = fontDB.transaction(FONT_STORE, 'readwrite');
+        tx.objectStore(FONT_STORE).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  async function registerFontFace(fontObj) {
+    if (fontObj.dataUrl && typeof FontFace !== 'undefined') {
+      try {
+        const ff = new FontFace(fontObj.name, `url(${fontObj.dataUrl})`);
+        const loaded = await ff.load();
+        document.fonts.add(loaded);
+      } catch (e) {}
+    }
+  }
+
+  function refreshCustomFontUI() {
+    const group = document.getElementById('customFontsGroup');
+    group.innerHTML = '';
+    customFonts.forEach(f => {
+      const opt = document.createElement('option');
+      opt.value = `"${f.name}", var(--font-indic)`;
+      opt.textContent = f.name + (f.type === 'system' ? ' (System)' : ' (Installed)');
+      group.appendChild(opt);
+    });
+
+    const listEl = document.getElementById('installedFontsList');
+    if (customFonts.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12.5px;padding:10px;border:1px dashed var(--border-color);border-radius:8px;text-align:center;">No custom fonts installed yet. Click <b>+ Install Font File(s)</b> above to add any .ttf, .otf, or .woff2 font!</div>`;
+      return;
+    }
+    listEl.innerHTML = customFonts.map(f => `
+      <div class="font-card">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:700;font-size:13px;">${escapeHtml(f.name)}</div>
+          <div style="font-family:'${escapeHtml(f.name)}', var(--font-indic);font-size:16px;margin-top:3px;">
+            The quick brown fox • నమస్కారం • नमस्ते
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-outline btn-sm" data-usefont="${escapeHtml(f.name)}">Use</button>
+          <button class="btn btn-outline btn-sm" data-delfont="${f.id}" style="color:#dc2626;">Remove</button>
+        </div>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('[data-usefont]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = `"${btn.dataset.usefont}", var(--font-indic)`;
+        document.getElementById('selFont').value = val;
+        editor.style.fontFamily = val;
+        scheduleSave();
+        closeModal('modalFonts');
+        toast('Applied font: ' + btn.dataset.usefont);
+      });
+    });
+    listEl.querySelectorAll('[data-delfont]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.delfont;
+        customFonts = customFonts.filter(x => x.id !== id);
+        await dbDeleteFont(id);
+        refreshCustomFontUI();
+        toast('Font removed');
+      });
+    });
+  }
+
+  /* =========================================================
+     4. APP STATE & PERSISTENCE
+     ========================================================= */
+  const STORAGE_KEY = 'lipidocs_state_v2';
+
+  const WELCOME_HTML = `<h1>LipiDocs Studio — ఆఫ్‌లైన్ ఇండిక్ &amp; జర్నల్ ఎడిటర్</h1>
+<p>Welcome to <b>LipiDocs Studio</b> — your 100% offline Google Docs–style editor with <b>Baraha, Lekhini &amp; Google Phonetic</b> Indic typing, <b>Comic &amp; Girly Journal Themes</b>, <b>Custom Font Installer</b>, <b>Image Insertion</b>, and a built-in <b>Doodle Pad</b>.</p>
+<h2>Try Everything Right Here</h2>
+<ul>
+  <li><b>Indic Typing:</b> Type <code>namaskaram</code> + <b>Space</b> → <b>నమస్కారం</b>. Press <b>Ctrl + Space</b> to toggle Indic/English anytime.</li>
+  <li><b>Journal &amp; Comic Themes:</b> Switch to <b>Kawaii Blush</b>, <b>Lavender Diary</b>, <b>Comic Book</b>, or <b>Vintage Diary</b> from the bar above, and pair with Lined, Dot Grid, or Comic paper.</li>
+  <li><b>Doodles, Images &amp; Stickers:</b> Click the <b>Image</b> or <b>Doodle</b> icon in the toolbar, or open <b>Stickers</b> on the right to drop cute hearts, washi tape, and comic speech bubbles.</li>
+  <li><b>Install Any Font:</b> Click <b>+Font</b> to install your own <code>.ttf</code> / <code>.otf</code> / <code>.woff2</code> Telugu, Comic, or Girly fonts offline.</li>
+</ul>
+<blockquote>
+  <b>శుభం భూయాత్</b> — శుభమైన రచనలకు, డైరీలకు, మరియు కామిక్ కథలకు ఇది మీ స్వంత ఆఫ్‌లైన్ స్టూడియో!
+</blockquote>`;
+
+  const defaultState = {
+    indicEnabled: true,
+    lang: 'te',
+    scheme: 'google',
+    theme: 'classic',
+    paper: 'plain',
+    pageWidth: '816px',
+    activeDocId: 'doc_welcome',
+    docs: [
+      { id: 'doc_welcome', title: 'Welcome to LipiDocs Studio (నమస్కారం)', content: WELCOME_HTML, updatedAt: Date.now() }
+    ]
+  };
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('lipidocs_state_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.docs) && parsed.docs.length > 0) {
+          return Object.assign({}, defaultState, parsed);
+        }
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById('saveStatus');
+      if (el) el.textContent = 'Saved locally';
+    } catch (e) {
+      const el = document.getElementById('saveStatus');
+      if (el) el.textContent = 'Storage full (export backup)';
+    }
+  }
+
+  /* =========================================================
+     5. DOM REFERENCES & HELPERS
+     ========================================================= */
+  const editor = document.getElementById('editor');
+  const docTitle = document.getElementById('docTitle');
+  const btnIndicToggle = document.getElementById('btnIndicToggle');
+  const indicToggleLabel = document.getElementById('indicToggleLabel');
+  const selLang = document.getElementById('selLang');
+  const selScheme = document.getElementById('selScheme');
+  const selTheme = document.getElementById('selTheme');
+  const selPaper = document.getElementById('selPaper');
+  const selPageWidth = document.getElementById('selPageWidth');
+  const suggestPopup = document.getElementById('suggestPopup');
+  const suggestRaw = document.getElementById('suggestRaw');
+  const suggestList = document.getElementById('suggestList');
+  const imgToolbar = document.getElementById('imgToolbar');
+  const statWords = document.getElementById('statWords');
+  const statChars = document.getElementById('statChars');
+  const statRead = document.getElementById('statRead');
+  const statBuffer = document.getElementById('statBuffer');
+  const statMode = document.getElementById('statMode');
+
+  let activeWord = '';
+  let activeSuggestions = [];
+  let activeSuggestIdx = 0;
+  let savedRange = null;
+  let saveTimer = null;
+  let vkbTab = 'vowels';
+  let selectedImg = null;
+
+  function toast(msg) {
+    const wrap = document.getElementById('toastWrap');
+    const div = document.createElement('div');
+    div.className = 'toast';
+    div.textContent = msg;
+    wrap.appendChild(div);
+    setTimeout(() => div.remove(), 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function getActiveDoc() {
+    return state.docs.find(d => d.id === state.activeDocId) || state.docs[0];
+  }
+
+  function applyThemeAndPaper() {
+    document.body.className = '';
+    if (state.theme && state.theme !== 'classic') {
+      document.body.classList.add('theme-' + state.theme);
+    }
+    editor.classList.remove('paper-lined', 'paper-dots', 'paper-grid', 'paper-comic');
+    if (state.paper && state.paper !== 'plain') {
+      editor.classList.add('paper-' + state.paper);
+    }
+    document.documentElement.style.setProperty('--page-width', state.pageWidth || '816px');
+    selTheme.value = state.theme || 'classic';
+    selPaper.value = state.paper || 'plain';
+    selPageWidth.value = state.pageWidth || '816px';
+  }
+
+  function renderOutline() {
+    const outlineEl = document.getElementById('outlineList');
+    const headings = editor.querySelectorAll('h1, h2, h3');
+    if (headings.length === 0) {
+      outlineEl.innerHTML = `<div style="padding:12px;color:var(--text-muted);font-size:12px;">Add Heading 1, 2, or 3 to see a clickable outline here.</div>`;
+      return;
+    }
+    outlineEl.innerHTML = '';
+    headings.forEach((h) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'outline-item outline-' + h.tagName.toLowerCase();
+      btn.textContent = h.textContent.trim() || '(Untitled heading)';
+      btn.addEventListener('click', () => {
+        h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      outlineEl.appendChild(btn);
+    });
+  }
+
+  function renderActiveDoc() {
+    const doc = getActiveDoc();
+    docTitle.value = doc.title;
+    document.title = doc.title + ' — LipiDocs Studio';
+    editor.innerHTML = doc.content;
+    updateStats();
+    renderDocList();
+    renderOutline();
+  }
+
+  function scheduleSave() {
+    const doc = getActiveDoc();
+    doc.title = docTitle.value.trim() || 'Untitled Document';
+    doc.content = editor.innerHTML;
+    doc.updatedAt = Date.now();
+    document.title = doc.title + ' — LipiDocs Studio';
+    document.getElementById('saveStatus').textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveState();
+      renderDocList();
+      renderOutline();
+    }, 350);
+  }
+
+  function updateStats() {
+    const text = (editor.innerText || '').trim();
+    const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+    const chars = text.length;
+    const mins = words === 0 ? 0 : Math.max(1, Math.ceil(words / 180));
+    statWords.textContent = words + (words === 1 ? ' word' : ' words');
+    statChars.textContent = chars + ' characters';
+    statRead.textContent = mins + ' min read';
+  }
+
+  function updateIndicUI() {
+    const s = SCRIPTS[state.lang] || SCRIPTS.te;
+    selLang.value = state.lang;
+    selScheme.value = state.scheme;
+    if (state.indicEnabled) {
+      btnIndicToggle.classList.remove('off');
+      indicToggleLabel.textContent = `${s.native} • ON`;
+      statMode.textContent = `${s.name} • ${state.scheme === 'google' ? 'Google Phonetic' : 'Baraha Strict'}`;
+    } else {
+      btnIndicToggle.classList.add('off');
+      indicToggleLabel.textContent = 'English • OFF';
+      statMode.textContent = 'English (Indic Paused)';
+    }
+    renderCheatSheet();
+    renderVirtualKeyboard();
+  }
+
+  /* =========================================================
+     6. LIVE INLINE PHONETIC ENGINE
+     ========================================================= */
+  function hideSuggestPopup() {
+    activeWord = '';
+    activeSuggestions = [];
+    activeSuggestIdx = 0;
+    suggestPopup.classList.remove('visible');
+    statBuffer.textContent = '';
+  }
+
+  function getCaretRect() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return null;
+    const range = sel.getRangeAt(0).cloneRange();
+    range.collapse(true);
+    let rect = range.getBoundingClientRect();
+    if (!rect || (rect.left === 0 && rect.top === 0)) {
+      const span = document.createElement('span');
+      span.textContent = '\u200b';
+      range.insertNode(span);
+      rect = span.getBoundingClientRect();
+      span.parentNode.removeChild(span);
+    }
+    return rect;
+  }
+
+  function updateSuggestPopup() {
+    if (!activeWord || !state.indicEnabled) { hideSuggestPopup(); return; }
+    activeSuggestions = getSuggestions(activeWord, state.lang, state.scheme);
+    activeSuggestIdx = 0;
+    suggestRaw.textContent = activeWord;
+    statBuffer.textContent = 'Typing: ' + activeWord;
+
+    suggestList.innerHTML = '';
+    activeSuggestions.forEach((cand, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'suggest-item' + (idx === activeSuggestIdx ? ' active' : '');
+      btn.innerHTML = `<span>${escapeHtml(cand)}</span><span class="idx">${idx + 1}</span>`;
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        commitActiveWord(cand, true);
+      });
+      suggestList.appendChild(btn);
+    });
+
+    const rect = getCaretRect();
+    suggestPopup.classList.add('visible');
+    if (rect) {
+      const popW = suggestPopup.offsetWidth || 220;
+      const left = Math.min(Math.max(8, rect.left), window.innerWidth - popW - 12);
+      let top = rect.bottom + 8;
+      if (top + 88 > window.innerHeight) top = Math.max(8, rect.top - 78);
+      suggestPopup.style.left = left + 'px';
+      suggestPopup.style.top = top + 'px';
+    }
+  }
+
+  function replaceBeforeCaret(count, replacement) {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    const node = range.startContainer;
+    if (node.nodeType === Node.TEXT_NODE && range.startOffset >= count) {
+      const start = range.startOffset - count;
+      range.setStart(node, start);
+      range.deleteContents();
+      const textNode = document.createTextNode(replacement);
+      range.insertNode(textNode);
+      range.setStartAfter(textNode);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } else {
+      for (let k = 0; k < count; k++) document.execCommand('delete', false, null);
+      document.execCommand('insertText', false, replacement);
+    }
+  }
+
+  function commitActiveWord(chosenText, addSpace) {
+    if (!activeWord) return;
+    const len = activeWord.length;
+    const text = chosenText !== undefined ? chosenText : (activeSuggestions[activeSuggestIdx] || transliterateWord(activeWord, state.lang, state.scheme));
+    replaceBeforeCaret(len, addSpace ? text + ' ' : text);
+    hideSuggestPopup();
+    scheduleSave();
+    updateStats();
+  }
+
+  editor.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey && e.code === 'Space') || e.key === 'F9') {
+      e.preventDefault();
+      if (activeWord) commitActiveWord(undefined, false);
+      state.indicEnabled = !state.indicEnabled;
+      updateIndicUI();
+      saveState();
+      toast(state.indicEnabled ? `${SCRIPTS[state.lang].native} typing ON` : 'English typing ON');
+      return;
+    }
+    if (!state.indicEnabled || e.ctrlKey || e.metaKey || e.altKey) {
+      if (activeWord && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) hideSuggestPopup();
+      return;
+    }
+    if (activeWord) {
+      if (e.key === 'Escape') { e.preventDefault(); hideSuggestPopup(); return; }
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = activeSuggestions[activeSuggestIdx] || transliterateWord(activeWord, state.lang, state.scheme);
+        commitActiveWord(chosen, e.key === ' ');
+        if (e.key === 'Enter') document.execCommand('insertParagraph', false, null);
+        return;
+      }
+      if (e.key === 'Backspace') {
+        activeWord = activeWord.slice(0, -1);
+        setTimeout(updateSuggestPopup, 0);
+        return;
+      }
+      if (/^[1-5]$/.test(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (activeSuggestions[idx]) { e.preventDefault(); commitActiveWord(activeSuggestions[idx], true); return; }
+      }
+      if (e.key === 'Tab' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeSuggestIdx = (activeSuggestIdx + 1) % activeSuggestions.length;
+        Array.from(suggestList.children).forEach((el, idx) => el.classList.toggle('active', idx === activeSuggestIdx));
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeSuggestIdx = (activeSuggestIdx - 1 + activeSuggestions.length) % activeSuggestions.length;
+        Array.from(suggestList.children).forEach((el, idx) => el.classList.toggle('active', idx === activeSuggestIdx));
+        return;
+      }
+      if (/^[.,!?;:'")\]}]/.test(e.key)) {
+        e.preventDefault();
+        const chosen = activeSuggestions[activeSuggestIdx] || transliterateWord(activeWord, state.lang, state.scheme);
+        commitActiveWord(chosen, false);
+        document.execCommand('insertText', false, e.key);
+        return;
+      }
+    }
+    if (e.key.length === 1 && /^[A-Za-z|~^`]$/.test(e.key)) {
+      activeWord += e.key;
+      setTimeout(updateSuggestPopup, 0);
+    } else if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+      hideSuggestPopup();
+    }
+  });
+
+  function saveEditorSelection() {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+      savedRange = sel.getRangeAt(0).cloneRange();
+    }
+  }
+
+  function restoreEditorSelection() {
+    editor.focus();
+    if (savedRange) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+  }
+
+  function insertAtEditor(text) {
+    restoreEditorSelection();
+    document.execCommand('insertText', false, text);
+    saveEditorSelection();
+    scheduleSave();
+    updateStats();
+  }
+
+  function insertHtmlAtEditor(html) {
+    restoreEditorSelection();
+    document.execCommand('insertHTML', false, html);
+    saveEditorSelection();
+    scheduleSave();
+    updateStats();
+  }
+
+  editor.addEventListener('keyup', saveEditorSelection);
+  editor.addEventListener('mouseup', saveEditorSelection);
+  editor.addEventListener('input', () => { scheduleSave(); updateStats(); });
+
+  // Active formatting state sync
+  document.addEventListener('selectionchange', () => {
+    if (!editor.contains(document.activeElement)) return;
+    try {
+      document.getElementById('tbBold').classList.toggle('active', document.queryCommandState('bold'));
+      document.getElementById('tbItalic').classList.toggle('active', document.queryCommandState('italic'));
+      document.getElementById('tbUnderline').classList.toggle('active', document.queryCommandState('underline'));
+      document.getElementById('tbStrike').classList.toggle('active', document.queryCommandState('strikeThrough'));
+    } catch (e) {}
+  });
+
+  /* =========================================================
+     7. IMAGE INSERTION (FILE, DRAG-DROP, PASTE) & FLOATING TOOLS
+     ========================================================= */
+  function insertImageDataUrl(dataUrl, frameClass) {
+    const cls = frameClass ? `doc-img ${frameClass}` : 'doc-img frame-rounded';
+    insertHtmlAtEditor(`<img src="${dataUrl}" class="${cls}" style="width:55%;" alt="Inserted visual"><p><br></p>`);
+    toast('Image inserted — click it to resize or add a frame');
+  }
+
+  function handleImageFiles(files) {
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => insertImageDataUrl(reader.result, state.theme === 'comic' ? 'frame-comic' : 'frame-rounded');
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('btnInsertImage').addEventListener('click', () => {
+    saveEditorSelection();
+    document.getElementById('imgUploadInput').click();
+  });
+  document.getElementById('imgUploadInput').addEventListener('change', (e) => {
+    handleImageFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  editor.addEventListener('dragover', (e) => { e.preventDefault(); editor.classList.add('drag-over'); });
+  editor.addEventListener('dragleave', () => editor.classList.remove('drag-over'));
+  editor.addEventListener('drop', (e) => {
+    editor.classList.remove('drag-over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const imgs = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+      if (imgs.length > 0) {
+        e.preventDefault();
+        handleImageFiles(imgs);
+      }
+    }
+  });
+  editor.addEventListener('paste', (e) => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const item of items) {
+      if (item.type && item.type.startsWith('image/')) {
+        e.preventDefault();
+        const file = item.getAsFile();
+        if (file) handleImageFiles([file]);
+        return;
+      }
+    }
+  });
+
+  function hideImgToolbar() {
+    if (selectedImg) selectedImg.classList.remove('selected-img');
+    selectedImg = null;
+    imgToolbar.classList.remove('visible');
+  }
+
+  editor.addEventListener('click', (e) => {
+    if (activeWord) hideSuggestPopup();
+    if (e.target && e.target.tagName === 'IMG') {
+      if (selectedImg) selectedImg.classList.remove('selected-img');
+      selectedImg = e.target;
+      selectedImg.classList.add('doc-img', 'selected-img');
+      const rect = selectedImg.getBoundingClientRect();
+      imgToolbar.classList.add('visible');
+      const left = Math.min(Math.max(8, rect.left), window.innerWidth - 360);
+      const top = Math.max(8, rect.top - 44);
+      imgToolbar.style.left = left + 'px';
+      imgToolbar.style.top = top + 'px';
+    } else {
+      hideImgToolbar();
+    }
+  });
+
+  imgToolbar.querySelectorAll('[data-imgw]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!selectedImg) return;
+      selectedImg.style.width = btn.dataset.imgw;
+      scheduleSave();
+    });
+  });
+  imgToolbar.querySelectorAll('[data-imgalign]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!selectedImg) return;
+      const a = btn.dataset.imgalign;
+      selectedImg.style.display = 'block';
+      selectedImg.style.marginLeft = a === 'left' ? '0' : 'auto';
+      selectedImg.style.marginRight = a === 'right' ? '0' : 'auto';
+      scheduleSave();
+    });
+  });
+  imgToolbar.querySelectorAll('[data-imgframe]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!selectedImg) return;
+      selectedImg.classList.remove('frame-rounded', 'frame-polaroid', 'frame-comic');
+      if (btn.dataset.imgframe !== 'none') selectedImg.classList.add('frame-' + btn.dataset.imgframe);
+      scheduleSave();
+    });
+  });
+  document.getElementById('btnDelSelectedImg').addEventListener('click', () => {
+    if (!selectedImg) return;
+    selectedImg.remove();
+    hideImgToolbar();
+    scheduleSave();
+  });
+
+  /* =========================================================
+     8. DOODLE & SKETCH STUDIO
+     ========================================================= */
+  const doodleCanvas = document.getElementById('doodleCanvas');
+  const dCtx = doodleCanvas.getContext('2d');
+  let dTool = 'pen';
+  let dColor = '#ec4899';
+  let dSize = 4;
+  let dDrawing = false;
+  let dHistory = [];
+
+  const DOODLE_COLORS = [
+    '#111827', '#ec4899', '#f43f5e', '#a855f7', '#6366f1',
+    '#3b82f6', '#10b981', '#f59e0b', '#fb7185', '#f472b6', '#38bdf8', '#84cc16'
+  ];
+  const swatchEl = document.getElementById('doodleSwatches');
+  swatchEl.innerHTML = DOODLE_COLORS.map((c, i) =>
+    `<button type="button" class="swatch-dot${i === 1 ? ' active' : ''}" data-dcol="${c}" style="background:${c};" title="${c}"></button>`
+  ).join('');
+  swatchEl.querySelectorAll('.swatch-dot').forEach(b => {
+    b.addEventListener('click', () => {
+      dColor = b.dataset.dcol;
+      swatchEl.querySelectorAll('.swatch-dot').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('[data-dtool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      dTool = btn.dataset.dtool;
+      document.querySelectorAll('[data-dtool]').forEach(x => x.classList.remove('active', 'btn-primary'));
+      btn.classList.add('active', 'btn-primary');
+    });
+  });
+  document.getElementById('doodleSize').addEventListener('input', (e) => { dSize = parseInt(e.target.value, 10) || 4; });
+
+  function getDoodlePos(e) {
+    const rect = doodleCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (doodleCanvas.width / rect.width),
+      y: (clientY - rect.top) * (doodleCanvas.height / rect.height)
+    };
+  }
+
+  function pushDoodleHistory() {
+    dHistory.push(dCtx.getImageData(0, 0, doodleCanvas.width, doodleCanvas.height));
+    if (dHistory.length > 20) dHistory.shift();
+  }
+
+  function drawStamp(x, y, type) {
+    dCtx.save();
+    dCtx.fillStyle = dColor;
+    const r = dSize * 3.2;
+    if (type === 'heart') {
+      dCtx.beginPath();
+      dCtx.moveTo(x, y + r * 0.35);
+      dCtx.bezierCurveTo(x - r, y - r * 0.4, x - r * 0.6, y - r * 1.1, x, y - r * 0.45);
+      dCtx.bezierCurveTo(x + r * 0.6, y - r * 1.1, x + r, y - r * 0.4, x, y + r * 0.35);
+      dCtx.fill();
+    } else if (type === 'star') {
+      dCtx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.45;
+        const ang = (Math.PI / 5) * i - Math.PI / 2;
+        const px = x + Math.cos(ang) * rad;
+        const py = y + Math.sin(ang) * rad;
+        if (i === 0) dCtx.moveTo(px, py); else dCtx.lineTo(px, py);
+      }
+      dCtx.closePath();
+      dCtx.fill();
+    }
+    dCtx.restore();
+  }
+
+  function startDoodle(e) {
+    e.preventDefault();
+    pushDoodleHistory();
+    const pos = getDoodlePos(e);
+    if (dTool === 'heart' || dTool === 'star') {
+      drawStamp(pos.x, pos.y, dTool);
+      return;
+    }
+    dDrawing = true;
+    dCtx.beginPath();
+    dCtx.moveTo(pos.x, pos.y);
+  }
+  function moveDoodle(e) {
+    if (!dDrawing) return;
+    e.preventDefault();
+    const pos = getDoodlePos(e);
+    dCtx.lineCap = 'round';
+    dCtx.lineJoin = 'round';
+    if (dTool === 'eraser') {
+      dCtx.globalCompositeOperation = 'destination-out';
+      dCtx.lineWidth = dSize * 3;
+      dCtx.globalAlpha = 1;
+    } else if (dTool === 'highlighter') {
+      dCtx.globalCompositeOperation = 'source-over';
+      dCtx.strokeStyle = dColor;
+      dCtx.lineWidth = dSize * 3.5;
+      dCtx.globalAlpha = 0.28;
+    } else {
+      dCtx.globalCompositeOperation = 'source-over';
+      dCtx.strokeStyle = dColor;
+      dCtx.lineWidth = dSize;
+      dCtx.globalAlpha = 1;
+    }
+    dCtx.lineTo(pos.x, pos.y);
+    dCtx.stroke();
+    dCtx.beginPath();
+    dCtx.moveTo(pos.x, pos.y);
+  }
+  function endDoodle() {
+    dDrawing = false;
+    dCtx.globalCompositeOperation = 'source-over';
+    dCtx.globalAlpha = 1;
+  }
+
+  doodleCanvas.addEventListener('mousedown', startDoodle);
+  doodleCanvas.addEventListener('mousemove', moveDoodle);
+  window.addEventListener('mouseup', endDoodle);
+  doodleCanvas.addEventListener('touchstart', startDoodle, { passive: false });
+  doodleCanvas.addEventListener('touchmove', moveDoodle, { passive: false });
+  doodleCanvas.addEventListener('touchend', endDoodle);
+
+  document.getElementById('btnDoodleUndo').addEventListener('click', () => {
+    if (dHistory.length > 0) dCtx.putImageData(dHistory.pop(), 0, 0);
+  });
+  document.getElementById('btnDoodleClear').addEventListener('click', () => {
+    pushDoodleHistory();
+    dCtx.clearRect(0, 0, doodleCanvas.width, doodleCanvas.height);
+  });
+  document.getElementById('btnOpenDoodle').addEventListener('click', () => {
+    saveEditorSelection();
+    openModal('modalDoodle');
+  });
+  document.getElementById('btnInsertDoodle').addEventListener('click', () => {
+    const url = doodleCanvas.toDataURL('image/png');
+    closeModal('modalDoodle');
+    insertImageDataUrl(url, 'frame-rounded');
+  });
+
+  /* =========================================================
+     9. STICKERS, WASHI TAPE, COMIC BUBBLES & TEMPLATES
+     ========================================================= */
+  const STICKERS = [
+    { label: 'Pink Heart', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M32 56C18 45 8 36 8 23a13 13 0 0 1 24-7 13 13 0 0 1 24 7c0 13-10 22-24 33z" fill="#f472b6" stroke="#be185d" stroke-width="3"/></svg>' },
+    { label: 'Sparkles', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M32 4l6 20 20 6-20 6-6 20-6-20-20-6 20-6z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><path d="M52 10l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#f472b6"/></svg>' },
+    { label: 'Butterfly', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><ellipse cx="20" cy="24" rx="14" ry="12" fill="#c084fc" stroke="#7e22ce" stroke-width="2.5"/><ellipse cx="44" cy="24" rx="14" ry="12" fill="#c084fc" stroke="#7e22ce" stroke-width="2.5"/><ellipse cx="22" cy="40" rx="10" ry="9" fill="#f472b6" stroke="#be185d" stroke-width="2.5"/><ellipse cx="42" cy="40" rx="10" ry="9" fill="#f472b6" stroke="#be185d" stroke-width="2.5"/><rect x="29" y="16" width="6" height="32" rx="3" fill="#4c1d95"/></svg>' },
+    { label: 'Flower', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="16" r="10" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/><circle cx="48" cy="28" r="10" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/><circle cx="42" cy="46" r="10" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/><circle cx="22" cy="46" r="10" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/><circle cx="16" cy="28" r="10" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/><circle cx="32" cy="32" r="9" fill="#fde047" stroke="#eab308" stroke-width="2"/></svg>' },
+    { label: 'Cute Bow', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M32 32C18 16 6 20 8 32s10 16 24 0z" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/><path d="M32 32c14-16 26-12 24 0s-10 16-24 0z" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/><circle cx="32" cy="32" r="6" fill="#fda4af" stroke="#be123c" stroke-width="2.5"/></svg>' },
+    { label: 'Rainbow', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M8 46a24 24 0 0 1 48 0" fill="none" stroke="#f43f5e" stroke-width="5"/><path d="M14 46a18 18 0 0 1 36 0" fill="none" stroke="#facc15" stroke-width="5"/><path d="M20 46a12 12 0 0 1 24 0" fill="none" stroke="#38bdf8" stroke-width="5"/></svg>' },
+    { label: 'Comic POW!', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="64" viewBox="0 0 90 64"><polygon points="45,3 55,18 75,10 68,28 87,35 67,43 74,60 54,51 45,62 36,51 16,60 23,43 3,35 22,28 15,10 35,18" fill="#facc15" stroke="#111827" stroke-width="3"/><text x="45" y="40" text-anchor="middle" font-family="Impact,sans-serif" font-size="18" fill="#ef4444" stroke="#111827" stroke-width="0.8">POW!</text></svg>' },
+    { label: 'Comic WOW!', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="64" viewBox="0 0 90 64"><polygon points="45,3 55,18 75,10 68,28 87,35 67,43 74,60 54,51 45,62 36,51 16,60 23,43 3,35 22,28 15,10 35,18" fill="#38bdf8" stroke="#111827" stroke-width="3"/><text x="45" y="40" text-anchor="middle" font-family="Impact,sans-serif" font-size="18" fill="#ffffff" stroke="#111827" stroke-width="0.8">WOW!</text></svg>' },
+    { label: 'Crown', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><polygon points="8,48 12,18 26,32 32,14 38,32 52,18 56,48" fill="#facc15" stroke="#b45309" stroke-width="3"/><circle cx="32" cy="38" r="4" fill="#ec4899"/></svg>' }
+  ];
+
+  function renderStickersPanel() {
+    const el = document.getElementById('stickersBody');
+    el.innerHTML = `
+      <div class="cs-section-title" style="margin-top:2px;">Cute &amp; Comic Stickers</div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="cs-section-title">Journal &amp; Comic Blocks</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddSpeechBubble">💬 Insert Comic Speech Bubble</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddComicPanels">▦ Insert 2-Panel Comic Strip</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddJournalHeader">🌸 Insert Daily Mood &amp; Date Card</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddWashiPink">🎀 Insert Pastel Pink Washi Tape</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddWashiLav">💜 Insert Lavender Washi Tape</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddChecklist">☑ Insert Cute Daily Checklist</button>
+      </div>
+    `;
+    const grid = el.querySelector('#stickerGrid');
+    STICKERS.forEach(st => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sticker-btn';
+      btn.innerHTML = `${st.svg.replace(/width="\d+" height="\d+"/, 'width="38" height="38"')}<span>${st.label}</span>`;
+      btn.addEventListener('click', () => {
+        const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(st.svg);
+        insertHtmlAtEditor(`<img src="${uri}" class="doc-img" style="width:72px;" alt="${st.label}"> `);
+      });
+      grid.appendChild(btn);
+    });
+
+    el.querySelector('#btnAddSpeechBubble').addEventListener('click', () => {
+      insertHtmlAtEditor(`<div class="comic-bubble">Type your comic dialogue here! 💬</div><p><br></p>`);
+    });
+    el.querySelector('#btnAddComicPanels').addEventListener('click', () => {
+      insertHtmlAtEditor(`<div class="comic-panel-grid"><div class="comic-box"><b>Panel 1:</b> Drop an image or doodle here!</div><div class="comic-box"><b>Panel 2:</b> Write the punchline here!</div></div><p><br></p>`);
+    });
+    el.querySelector('#btnAddJournalHeader').addEventListener('click', () => {
+      const today = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      insertHtmlAtEditor(`<div class="journal-card"><b>📅 ${today}</b> &nbsp;•&nbsp; Mood: 😊 Happy &nbsp;|&nbsp; 🌸 Grateful &nbsp;|&nbsp; ✨ Inspired</div><p><br></p>`);
+    });
+    el.querySelector('#btnAddWashiPink').addEventListener('click', () => {
+      insertHtmlAtEditor(`<div class="washi-tape" style="background:repeating-linear-gradient(45deg,#fbcfe8,#fbcfe8 10px,#f9a8d4 10px,#f9a8d4 20px);"></div><p><br></p>`);
+    });
+    el.querySelector('#btnAddWashiLav').addEventListener('click', () => {
+      insertHtmlAtEditor(`<div class="washi-tape" style="background:repeating-linear-gradient(45deg,#ddd6fe,#ddd6fe 10px,#c4b5fd 10px,#c4b5fd 20px);"></div><p><br></p>`);
+    });
+    el.querySelector('#btnAddChecklist').addEventListener('click', () => {
+      insertHtmlAtEditor(`<div class="journal-card"><b>✨ Today's Goals</b><ul><li>☐ Morning gratitude note</li><li>☐ Creative sketch or journal entry</li><li>☐ Read 10 pages</li></ul></div><p><br></p>`);
+    });
+  }
+
+  const TEMPLATES = [
+    {
+      name: '🌸 Cute Girly Daily Journal',
+      desc: 'Kawaii Blush theme + Lined paper + Mood tracker & gratitude card',
+      theme: 'kawaii', paper: 'lined',
+      html: `<h1>🌸 My Daily Journal</h1><div class="journal-card"><b>📅 ${new Date().toLocaleDateString()}</b> • Mood: ✨ Happy &amp; Peaceful</div><h2>Today's Highlights</h2><p>Write your thoughts, memories, or Telugu/English notes here…</p><h2>Three Things I'm Grateful For</h2><ul><li>1. </li><li>2. </li><li>3. </li></ul><div class="washi-tape" style="background:repeating-linear-gradient(45deg,#fbcfe8,#fbcfe8 10px,#f9a8d4 10px,#f9a8d4 20px);"></div><p><i>Tip: Click the Doodle icon above to add a cute hand-drawn sketch!</i></p>`
+    },
+    {
+      name: '💥 Comic Strip Story Page',
+      desc: 'Comic Book theme + Halftone paper + 2-Panel grid & speech bubbles',
+      theme: 'comic', paper: 'comic',
+      html: `<h1>💥 MY COMIC ADVENTURE!</h1><div class="comic-bubble">Hey! Welcome to Episode 1!</div><div class="comic-panel-grid"><div class="comic-box"><b>SCENE 1</b><p>Drop a photo or doodle here…</p></div><div class="comic-box"><b>SCENE 2</b><p>What happens next?</p></div></div><div class="comic-panel-grid"><div class="comic-box"><b>SCENE 3</b><p>Plot twist!</p></div><div class="comic-box"><b>SCENE 4</b><p>To be continued…</p></div></div>`
+    },
+    {
+      name: '🪷 Shloka / Pasuram Study Sheet',
+      desc: 'Vintage parchment + Verse, Sandhi Split & Word-by-Word Meaning table',
+      theme: 'vintage', paper: 'plain',
+      html: `<h1>శ్రీ గురుభ్యో నమః — Study Sheet</h1><blockquote><b>మూల శ్లోకం / పాశురం:</b><br>Type or paste your verse here…</blockquote><h2>పదవిభాగం (Sandhi-Split Reading)</h2><p>Clear pronunciation guide…</p><h2>ప్రతిపదార్థం (Word-by-Word Meaning)</h2><table><tr><th>పదం (Word)</th><th>అర్థం (Meaning)</th></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr></table><h2>తాత్పర్యం (Summary)</h2><p>Write the complete meaning here…</p>`
+    },
+    {
+      name: '✨ Bullet Journal Dot-Grid Planner',
+      desc: 'Lavender theme + Dot Grid paper + Weekly goals & habits',
+      theme: 'lavender', paper: 'dots',
+      html: `<h1>✨ Weekly Aesthetic Planner</h1><div class="journal-card"><b>Focus of the Week:</b> Stay creative &amp; calm 💜</div><table><tr><th>Day</th><th>Top Priority</th><th>Mood</th></tr><tr><td>Monday</td><td>&nbsp;</td><td>😊</td></tr><tr><td>Tuesday</td><td>&nbsp;</td><td>✨</td></tr><tr><td>Wednesday</td><td>&nbsp;</td><td>🌸</td></tr><tr><td>Thursday</td><td>&nbsp;</td><td>💜</td></tr><tr><td>Friday</td><td>&nbsp;</td><td>🎉</td></tr></table>`
+    }
+  ];
+
+  function renderTemplates() {
+    const grid = document.getElementById('templatesGrid');
+    grid.innerHTML = TEMPLATES.map((t, idx) => `
+      <button type="button" class="tpl-card" data-tpl="${idx}">
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${t.name}</div>
+        <div style="font-size:12px;color:var(--text-secondary);">${t.desc}</div>
+      </button>
+    `).join('');
+    grid.querySelectorAll('[data-tpl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = TEMPLATES[parseInt(btn.dataset.tpl, 10)];
+        const id = 'doc_' + Date.now();
+        state.docs.unshift({ id, title: t.name.replace(/^[^\w\u0C00-\u0C7F]+/, '').trim(), content: t.html, updatedAt: Date.now() });
+        state.activeDocId = id;
+        state.theme = t.theme;
+        state.paper = t.paper;
+        applyThemeAndPaper();
+        saveState();
+        renderActiveDoc();
+        closeModal('modalTemplates');
+        toast('Template created!');
+      });
+    });
+  }
+
+  /* =========================================================
+     10. TOOLBAR, SIDEBARS, VIRTUAL KEYBOARD & SHORTCUTS
+     ========================================================= */
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault(); saveState(); toast('Saved locally');
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      document.getElementById('findBar').classList.add('open');
+      document.getElementById('findInput').focus();
+    } else if ((e.ctrlKey || e.metaKey) && e.code === 'Space' && document.activeElement !== editor) {
+      e.preventDefault();
+      state.indicEnabled = !state.indicEnabled;
+      updateIndicUI(); saveState();
+    }
+  });
+
+  document.querySelectorAll('.tb-btn[data-cmd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      editor.focus();
+      document.execCommand(btn.dataset.cmd, false, null);
+      scheduleSave();
+    });
+  });
+
+  document.getElementById('btnPrintToolbar').addEventListener('click', () => window.print());
+  document.getElementById('selBlock').addEventListener('change', (e) => { editor.focus(); document.execCommand('formatBlock', false, e.target.value); scheduleSave(); });
+  document.getElementById('selFont').addEventListener('change', (e) => { editor.style.fontFamily = e.target.value; scheduleSave(); });
+
+  function applyFontSize(px) {
+    document.getElementById('selSize').value = px;
+    editor.style.fontSize = px;
+    scheduleSave();
+  }
+  document.getElementById('selSize').addEventListener('change', (e) => applyFontSize(e.target.value));
+  document.getElementById('btnFontDec').addEventListener('click', () => {
+    const cur = parseInt(document.getElementById('selSize').value, 10) || 16;
+    applyFontSize(Math.max(11, cur - 2) + 'px');
+  });
+  document.getElementById('btnFontInc').addEventListener('click', () => {
+    const cur = parseInt(document.getElementById('selSize').value, 10) || 16;
+    applyFontSize(Math.min(48, cur + 2) + 'px');
+  });
+  document.getElementById('selLineHeight').addEventListener('change', (e) => { editor.style.lineHeight = e.target.value; });
+  document.getElementById('inpForeColor').addEventListener('input', (e) => {
+    document.getElementById('foreColorBar').style.background = e.target.value;
+    editor.focus(); document.execCommand('foreColor', false, e.target.value); scheduleSave();
+  });
+  document.getElementById('inpHiliteColor').addEventListener('input', (e) => {
+    document.getElementById('hiliteColorBar').style.background = e.target.value;
+    editor.focus(); document.execCommand('hiliteColor', false, e.target.value); scheduleSave();
+  });
+  document.getElementById('btnDateStamp').addEventListener('click', () => {
+    insertAtEditor(new Date().toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) + ' ');
+  });
+
+  // Theme & Paper selectors
+  selTheme.addEventListener('change', (e) => { state.theme = e.target.value; applyThemeAndPaper(); saveState(); });
+  selPaper.addEventListener('change', (e) => { state.paper = e.target.value; applyThemeAndPaper(); saveState(); });
+  selPageWidth.addEventListener('change', (e) => { state.pageWidth = e.target.value; applyThemeAndPaper(); saveState(); });
+  document.getElementById('btnThemeToggle').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'classic' : 'dark';
+    applyThemeAndPaper(); saveState();
+  });
+
+  // Indic controls
+  btnIndicToggle.addEventListener('click', () => {
+    state.indicEnabled = !state.indicEnabled;
+    if (!state.indicEnabled) hideSuggestPopup();
+    updateIndicUI(); saveState(); editor.focus();
+  });
+  selLang.addEventListener('change', (e) => {
+    state.lang = e.target.value; state.indicEnabled = true;
+    hideSuggestPopup(); updateIndicUI(); saveState(); editor.focus();
+  });
+  selScheme.addEventListener('change', (e) => {
+    state.scheme = e.target.value; hideSuggestPopup(); updateIndicUI(); saveState(); editor.focus();
+  });
+
+  // Right panel tabs (Keymap vs Stickers)
+  function openRightPanel(tab) {
+    const panel = document.getElementById('cheatsheetPanel');
+    panel.classList.add('open');
+    const isKeymap = tab === 'keymap';
+    document.getElementById('csBody').style.display = isKeymap ? 'block' : 'none';
+    document.getElementById('stickersBody').style.display = isKeymap ? 'none' : 'block';
+    document.getElementById('tabBtnKeymap').classList.toggle('active', isKeymap);
+    document.getElementById('tabBtnStickers').classList.toggle('active', !isKeymap);
+  }
+  document.getElementById('tabBtnKeymap').addEventListener('click', () => openRightPanel('keymap'));
+  document.getElementById('tabBtnStickers').addEventListener('click', () => openRightPanel('stickers'));
+  document.getElementById('btnToggleCheat').addEventListener('click', () => {
+    const p = document.getElementById('cheatsheetPanel');
+    if (p.classList.contains('open') && document.getElementById('csBody').style.display !== 'none') p.classList.remove('open');
+    else openRightPanel('keymap');
+  });
+  document.getElementById('btnStickersPanel').addEventListener('click', () => {
+    const p = document.getElementById('cheatsheetPanel');
+    if (p.classList.contains('open') && document.getElementById('stickersBody').style.display !== 'none') p.classList.remove('open');
+    else openRightPanel('stickers');
+  });
+  document.getElementById('btnCloseCheat').addEventListener('click', () => document.getElementById('cheatsheetPanel').classList.remove('open'));
+
+  // Left sidebar tabs
+  document.querySelectorAll('[data-sidebartab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.sidebartab;
+      document.querySelectorAll('[data-sidebartab]').forEach(x => x.classList.toggle('active', x === btn));
+      document.getElementById('paneDocs').classList.toggle('active', t === 'docs');
+      document.getElementById('paneOutline').classList.toggle('active', t === 'outline');
+      if (t === 'outline') renderOutline();
+    });
+  });
+
+  function renderCheatSheet() {
+    const s = SCRIPTS[state.lang] || SCRIPTS.te;
+    const body = document.getElementById('csBody');
+    const vowels = [
+      ['a', s.vowels.a], ['aa/A', s.vowels.aa], ['i', s.vowels.i], ['ii/I', s.vowels.ii],
+      ['u', s.vowels.u], ['uu/U', s.vowels.uu], ['R/Ru', s.vowels.r], ['e', s.vowels.e],
+      ['ee/E', s.vowels.ee], ['ai', s.vowels.ai], ['o', s.vowels.o], ['oo/O', s.vowels.oo],
+      ['au', s.vowels.au], ['M', s.anusvara], ['H', s.visarga]
+    ];
+    const cons = [
+      ['k', s.cons.k], ['kh', s.cons.kh], ['g', s.cons.g], ['gh', s.cons.gh], ['ng', s.cons.ng],
+      ['ch', s.cons.ch], ['chh', s.cons.chh], ['j', s.cons.j], ['jh', s.cons.jh], ['ny', s.cons.ny],
+      ['T', s.cons.T], ['Th', s.cons.Th], ['D', s.cons.D], ['Dh', s.cons.Dh], ['N', s.cons.N],
+      ['t', s.cons.t], ['th', s.cons.th], ['d', s.cons.d], ['dh', s.cons.dh], ['n', s.cons.n],
+      ['p', s.cons.p], ['ph', s.cons.ph], ['b', s.cons.b], ['bh', s.cons.bh], ['m', s.cons.m],
+      ['y', s.cons.y], ['r', s.cons.r], ['l', s.cons.l], ['v', s.cons.v], ['L', s.cons.L],
+      ['sh', s.cons.sh], ['Sh', s.cons.Sh], ['s', s.cons.s], ['h', s.cons.h], ['ksh', s.cons.ksh], ['jn', s.cons.jn]
+    ];
+    const makeGrid = (items) => `<div class="cs-grid">` + items.map(([k, g]) =>
+      `<button type="button" class="cs-chip" data-insert="${g}"><span class="cs-glyph">${g}</span><span class="cs-key">${k}</span></button>`
+    ).join('') + `</div>`;
+    body.innerHTML = `<div style="color:var(--text-muted);margin-bottom:6px;">${s.name} — Click any tile to insert.</div>
+      <div class="cs-section-title">Vowels &amp; Signs</div>${makeGrid(vowels)}
+      <div class="cs-section-title">Consonants</div>${makeGrid(cons)}
+      <div class="cs-section-title">Special</div>${makeGrid([['OM', s.om], ['|', s.danda], ['||', s.ddanda]])}`;
+    body.querySelectorAll('.cs-chip').forEach(btn => btn.addEventListener('click', () => insertAtEditor(btn.dataset.insert)));
+  }
+
+  function renderVirtualKeyboard() {
+    const s = SCRIPTS[state.lang] || SCRIPTS.te;
+    document.getElementById('vkbTitle').textContent = `${s.name} (${s.native}) Virtual Keyboard`;
+    const wrap = document.getElementById('vkbKeys');
+    let rows = [];
+    if (vkbTab === 'vowels') {
+      rows = [
+        [['a',s.vowels.a],['aa',s.vowels.aa],['i',s.vowels.i],['ii',s.vowels.ii],['u',s.vowels.u],['uu',s.vowels.uu],['R',s.vowels.r],['e',s.vowels.e],['ee',s.vowels.ee],['ai',s.vowels.ai],['o',s.vowels.o],['oo',s.vowels.oo],['au',s.vowels.au]],
+        [['aa',s.matras.aa],['i',s.matras.i],['ii',s.matras.ii],['u',s.matras.u],['uu',s.matras.uu],['R',s.matras.r],['e',s.matras.e],['ee',s.matras.ee],['ai',s.matras.ai],['o',s.matras.o],['oo',s.matras.oo],['au',s.matras.au],['hal',s.virama],['M',s.anusvara],['H',s.visarga]]
+      ];
+    } else if (vkbTab === 'consonants') {
+      rows = [
+        [['k',s.cons.k],['kh',s.cons.kh],['g',s.cons.g],['gh',s.cons.gh],['ng',s.cons.ng],['ch',s.cons.ch],['chh',s.cons.chh],['j',s.cons.j],['jh',s.cons.jh],['ny',s.cons.ny]],
+        [['T',s.cons.T],['Th',s.cons.Th],['D',s.cons.D],['Dh',s.cons.Dh],['N',s.cons.N],['t',s.cons.t],['th',s.cons.th],['d',s.cons.d],['dh',s.cons.dh],['n',s.cons.n]],
+        [['p',s.cons.p],['ph',s.cons.ph],['b',s.cons.b],['bh',s.cons.bh],['m',s.cons.m],['y',s.cons.y],['r',s.cons.r],['l',s.cons.l],['v',s.cons.v],['sh',s.cons.sh],['Sh',s.cons.Sh],['s',s.cons.s],['h',s.cons.h],['L',s.cons.L],['ksh',s.cons.ksh],['jn',s.cons.jn]]
+      ];
+    } else {
+      rows = [
+        s.digits.split('').map((d, idx) => [String(idx), d]),
+        [['OM',s.om],['|',s.danda],['||',s.ddanda],['Space',' '],[',',','],['.','.'],['?','?'],['!','!'],['—','—'],['(','('],[')',')']]
+      ];
+    }
+    wrap.innerHTML = rows.map(r => `<div class="vkb-row">` + r.map(([k, g]) =>
+      `<button type="button" class="vkb-key" data-g="${g}"><span>${g || '␣'}</span><small>${k}</small></button>`
+    ).join('') + `</div>`).join('');
+    wrap.querySelectorAll('.vkb-key').forEach(btn => btn.addEventListener('click', () => insertAtEditor(btn.dataset.g)));
+  }
+
+  document.querySelectorAll('[data-vkbtab]').forEach(btn => btn.addEventListener('click', () => { vkbTab = btn.dataset.vkbtab; renderVirtualKeyboard(); }));
+  document.getElementById('btnToggleVkb').addEventListener('click', () => document.getElementById('vkbDock').classList.toggle('open'));
+  document.getElementById('btnCloseVkb').addEventListener('click', () => document.getElementById('vkbDock').classList.remove('open'));
+
+  /* =========================================================
+     11. DOCUMENT MANAGER, EXPORT, BACKUP & MODALS
+     ========================================================= */
+  function renderDocList() {
+    const query = (document.getElementById('docSearch').value || '').toLowerCase();
+    const listEl = document.getElementById('docList');
+    const items = state.docs
+      .filter(d => d.title.toLowerCase().includes(query) || (d.content || '').toLowerCase().includes(query))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    listEl.innerHTML = items.map(d => `
+      <div class="doc-item${d.id === state.activeDocId ? ' active' : ''}" data-id="${d.id}">
+        <div style="min-width:0;flex:1;">
+          <div class="doc-item-title">${escapeHtml(d.title)}</div>
+          <div class="doc-item-meta">${new Date(d.updatedAt || Date.now()).toLocaleDateString()}</div>
+        </div>
+        ${state.docs.length > 1 ? `<button class="doc-item-del" data-del="${d.id}" title="Delete">×</button>` : ''}
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.doc-item').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target.dataset.del) return;
+        state.activeDocId = el.dataset.id; saveState(); renderActiveDoc();
+      });
+    });
+    listEl.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.del;
+        state.docs = state.docs.filter(d => d.id !== id);
+        if (state.activeDocId === id) state.activeDocId = state.docs[0].id;
+        saveState(); renderActiveDoc(); toast('Document removed');
+      });
+    });
+  }
+
+  function createNewDoc() {
+    const id = 'doc_' + Date.now();
+    state.docs.unshift({ id, title: 'Untitled Document', content: '<p><br></p>', updatedAt: Date.now() });
+    state.activeDocId = id; saveState(); renderActiveDoc(); editor.focus(); toast('New document created');
+  }
+
+  document.getElementById('btnToggleDocs').addEventListener('click', () => document.getElementById('docsSidebar').classList.toggle('open'));
+  document.getElementById('btnNewDoc').addEventListener('click', createNewDoc);
+  document.getElementById('btnSidebarNew').addEventListener('click', createNewDoc);
+  document.getElementById('docSearch').addEventListener('input', renderDocList);
+  docTitle.addEventListener('input', scheduleSave);
+
+  // Export Dropdown
+  const exportBtn = document.getElementById('btnExportMenu');
+  const exportDropdown = document.getElementById('exportDropdown');
+  exportBtn.addEventListener('click', (e) => { e.stopPropagation(); exportDropdown.classList.toggle('open'); });
+  document.addEventListener('click', () => exportDropdown.classList.remove('open'));
+
+  function safeFilename(name) { return (name || 'document').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'document'; }
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function htmlToMarkdown(el) {
+    let md = '';
+    el.childNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) md += node.textContent;
+      else if (node.nodeType === Node.ELEMENT_NODE) {
+        const tag = node.tagName, inner = htmlToMarkdown(node).trim();
+        if (tag === 'H1') md += `\n# ${inner}\n\n`;
+        else if (tag === 'H2') md += `\n## ${inner}\n\n`;
+        else if (tag === 'H3') md += `\n### ${inner}\n\n`;
+        else if (tag === 'P' || tag === 'DIV') md += `${inner}\n\n`;
+        else if (tag === 'BLOCKQUOTE') md += `> ${inner}\n\n`;
+        else if (tag === 'LI') md += `- ${inner}\n`;
+        else if (tag === 'B' || tag === 'STRONG') md += `**${inner}**`;
+        else if (tag === 'I' || tag === 'EM') md += `*${inner}*`;
+        else if (tag === 'BR') md += '\n';
+        else if (tag === 'HR') md += '\n---\n\n';
+        else md += htmlToMarkdown(node);
+      }
+    });
+    return md;
+  }
+
+  document.querySelectorAll('[data-export]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.export, base = safeFilename(docTitle.value);
+      if (type === 'pdf') window.print();
+      else if (type === 'html') {
+        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${escapeHtml(docTitle.value)}</title><style>body{max-width:820px;margin:40px auto;padding:0 24px;font-family:"Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Tamil",system-ui,sans-serif;line-height:1.7;color:#1f2937;}img{max-width:100%;height:auto;}blockquote{border-left:4px solid #1a73e8;padding:8px 16px;background:#f8fafc;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #d1d5db;padding:8px;}</style></head><body>${editor.innerHTML}</body></html>`;
+        downloadFile(base + '.html', html, 'text/html'); toast('Exported as HTML');
+      } else if (type === 'doc') {
+        const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><title>${escapeHtml(docTitle.value)}</title></head><body style="font-family:'Noto Sans Telugu','Nirmala UI',sans-serif;line-height:1.6;">${editor.innerHTML}</body></html>`;
+        downloadFile(base + '.doc', '\ufeff' + docHtml, 'application/msword'); toast('Exported as Word (.doc)');
+      } else if (type === 'txt') {
+        downloadFile(base + '.txt', editor.innerText || '', 'text/plain'); toast('Exported as TXT');
+      } else if (type === 'md') {
+        downloadFile(base + '.md', htmlToMarkdown(editor).trim() + '\n', 'text/markdown'); toast('Exported as Markdown');
+      }
+    });
+  });
+
+  document.getElementById('btnImportFile').addEventListener('click', () => document.getElementById('fileImportInput').click());
+  document.getElementById('fileImportInput').addEventListener('change', (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result || ''), id = 'doc_' + Date.now();
+      const html = /\.html?$/i.test(file.name)
+        ? content.replace(/^[\s\S]*<body[^>]*>|<\/body>[\s\S]*$/gi, '')
+        : content.split(/\r?\n/).map(line => `<p>${escapeHtml(line) || '<br>'}</p>`).join('');
+      state.docs.unshift({ id, title: file.name.replace(/\.[^.]+$/, ''), content: html, updatedAt: Date.now() });
+      state.activeDocId = id; saveState(); renderActiveDoc(); toast('Imported ' + file.name);
+    };
+    reader.readAsText(file, 'utf-8'); e.target.value = '';
+  });
+
+  document.getElementById('btnBackupJson').addEventListener('click', () => {
+    downloadFile('LipiDocs_Backup.json', JSON.stringify(state, null, 2), 'application/json');
+    toast('Backup downloaded');
+  });
+  document.getElementById('btnRestoreJson').addEventListener('click', () => document.getElementById('jsonRestoreInput').click());
+  document.getElementById('jsonRestoreInput').addEventListener('change', (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (parsed && Array.isArray(parsed.docs) && parsed.docs.length > 0) {
+          state = Object.assign({}, defaultState, parsed);
+          applyThemeAndPaper(); updateIndicUI(); saveState(); renderActiveDoc();
+          toast('Backup restored!');
+        }
+      } catch (err) { toast('Invalid backup JSON'); }
+    };
+    reader.readAsText(file, 'utf-8'); e.target.value = '';
+  });
+
+  function copyText(str) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(str).then(() => toast('Copied to clipboard')).catch(() => fallbackCopy(str));
+    } else fallbackCopy(str);
+  }
+  function fallbackCopy(str) {
+    const ta = document.createElement('textarea'); ta.value = str;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    toast('Copied to clipboard');
+  }
+  document.getElementById('btnCopyRich').addEventListener('click', () => copyText(editor.innerText || ''));
+
+  // Modals
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+  document.querySelectorAll('.modal-backdrop').forEach(bg => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); }));
+
+  // Font Manager Events
+  document.getElementById('btnFontManager').addEventListener('click', () => { refreshCustomFontUI(); openModal('modalFonts'); });
+  document.getElementById('btnUploadFontFile').addEventListener('click', () => document.getElementById('fontFileInput').click());
+  document.getElementById('fontFileInput').addEventListener('change', (e) => {
+    Array.from(e.target.files).forEach(file => {
+      const name = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Custom Font';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const fontObj = { id: 'font_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, type: 'file', dataUrl: reader.result };
+        await registerFontFace(fontObj);
+        customFonts.push(fontObj);
+        await dbSaveFont(fontObj);
+        refreshCustomFontUI();
+        toast('Installed font: ' + name);
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  });
+  document.getElementById('btnAddSysFont').addEventListener('click', async () => {
+    const inp = document.getElementById('sysFontNameInput');
+    const name = inp.value.trim();
+    if (!name) return;
+    const fontObj = { id: 'sys_' + Date.now(), name, type: 'system', dataUrl: null };
+    customFonts.push(fontObj);
+    await dbSaveFont(fontObj);
+    inp.value = '';
+    refreshCustomFontUI();
+    toast('Added system font: ' + name);
+  });
+
+  // Bulk Transliterator
+  const convInput = document.getElementById('convInput');
+  const convOutput = document.getElementById('convOutput');
+  function updateConv() {
+    const s = SCRIPTS[state.lang];
+    document.getElementById('convLangLabel').textContent = `Output: ${s.name} (${state.scheme === 'google' ? 'Google Phonetic' : 'Baraha Strict'})`;
+    convOutput.value = transliterateText(convInput.value, state.lang, state.scheme);
+  }
+  document.getElementById('btnOpenConverter').addEventListener('click', () => { saveEditorSelection(); openModal('modalConverter'); updateConv(); convInput.focus(); });
+  convInput.addEventListener('input', updateConv);
+  document.getElementById('btnConvSample').addEventListener('click', () => {
+    convInput.value = 'namaskaram! bharatadesha sahityam, sanskritam, telugu, tamil thiruppavai.\nom shri gurubhyo namah ||';
+    updateConv();
+  });
+  document.getElementById('btnConvCopy').addEventListener('click', () => copyText(convOutput.value));
+  document.getElementById('btnConvInsert').addEventListener('click', () => { if (convOutput.value) insertAtEditor(convOutput.value); closeModal('modalConverter'); });
+
+  // Script Converter
+  const scFrom = document.getElementById('scFrom'), scTo = document.getElementById('scTo'), scInput = document.getElementById('scInput'), scOutput = document.getElementById('scOutput');
+  function updateScriptConv() { scOutput.value = convertScript(scInput.value, scFrom.value, scTo.value); }
+  document.getElementById('btnScriptConvert').addEventListener('click', () => {
+    saveEditorSelection();
+    const selText = (window.getSelection() || '').toString();
+    if (selText) scInput.value = selText;
+    scTo.value = state.lang;
+    if (scFrom.value === scTo.value) scFrom.value = state.lang === 'deva' ? 'te' : 'deva';
+    openModal('modalScriptConvert'); updateScriptConv();
+  });
+  [scFrom, scTo, scInput].forEach(el => el.addEventListener('input', updateScriptConv));
+  document.getElementById('btnScCopy').addEventListener('click', () => copyText(scOutput.value));
+  document.getElementById('btnScInsert').addEventListener('click', () => { if (scOutput.value) insertAtEditor(scOutput.value); closeModal('modalScriptConvert'); });
+
+  // Table & Link & Templates & Help
+  document.getElementById('btnInsertTable').addEventListener('click', () => { saveEditorSelection(); openModal('modalTable'); });
+  document.getElementById('btnConfirmTable').addEventListener('click', () => {
+    const r = Math.min(20, Math.max(1, parseInt(document.getElementById('tblRows').value, 10) || 3));
+    const c = Math.min(10, Math.max(1, parseInt(document.getElementById('tblCols').value, 10) || 3));
+    const hdr = document.getElementById('tblHeader').checked;
+    let html = '<table>';
+    for (let i = 0; i < r; i++) {
+      html += '<tr>';
+      for (let j = 0; j < c; j++) {
+        const tag = (i === 0 && hdr) ? 'th' : 'td';
+        html += `<${tag}>${(i === 0 && hdr) ? 'Col ' + (j + 1) : '&nbsp;'}</${tag}>`;
+      }
+      html += '</tr>';
+    }
+    html += '</table><p><br></p>';
+    insertHtmlAtEditor(html); closeModal('modalTable');
+  });
+
+  document.getElementById('btnInsertLink').addEventListener('click', () => {
+    saveEditorSelection();
+    document.getElementById('linkText').value = (window.getSelection() || '').toString();
+    document.getElementById('linkUrl').value = 'https://';
+    openModal('modalLink');
+  });
+  document.getElementById('btnConfirmLink').addEventListener('click', () => {
+    const text = document.getElementById('linkText').value.trim(), url = document.getElementById('linkUrl').value.trim();
+    if (url) insertHtmlAtEditor(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(text || url)}</a>`);
+    closeModal('modalLink');
+  });
+
+  document.getElementById('btnTemplates').addEventListener('click', () => openModal('modalTemplates'));
+  document.getElementById('btnShortcuts').addEventListener('click', () => openModal('modalHelp'));
+
+  // Find & Replace
+  document.getElementById('btnFindToggle').addEventListener('click', () => {
+    const bar = document.getElementById('findBar');
+    bar.classList.toggle('open');
+    if (bar.classList.contains('open')) document.getElementById('findInput').focus();
+  });
+  document.getElementById('btnCloseFind').addEventListener('click', () => document.getElementById('findBar').classList.remove('open'));
+  document.getElementById('btnFindNext').addEventListener('click', () => {
+    const q = document.getElementById('findInput').value; if (!q) return;
+    document.getElementById('findCount').textContent = window.find(q) ? 'Match found' : 'No more matches';
+  });
+  document.getElementById('btnReplaceOne').addEventListener('click', () => {
+    const q = document.getElementById('findInput').value, rep = document.getElementById('replaceInput').value; if (!q) return;
+    const sel = (window.getSelection() || '').toString();
+    if (sel.toLowerCase() === q.toLowerCase() || window.find(q)) { document.execCommand('insertText', false, rep); scheduleSave(); }
+  });
+  document.getElementById('btnReplaceAll').addEventListener('click', () => {
+    const q = document.getElementById('findInput').value, rep = document.getElementById('replaceInput').value; if (!q) return;
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, null);
+    let count = 0; const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    nodes.forEach(n => {
+      if (re.test(n.nodeValue)) {
+        const matches = n.nodeValue.match(re);
+        count += matches ? matches.length : 0;
+        n.nodeValue = n.nodeValue.replace(re, rep);
+      }
+    });
+    document.getElementById('findCount').textContent = `${count} replaced`;
+    scheduleSave(); updateStats();
+  });
+
+  /* =========================================================
+     12. INIT
+     ========================================================= */
+  applyThemeAndPaper();
+  renderStickersPanel();
+  renderTemplates();
+  updateIndicUI();
+  renderActiveDoc();
+
+  openFontDB().then(async () => {
+    customFonts = await dbGetAllFonts();
+    for (const f of customFonts) await registerFontFace(f);
+    refreshCustomFontUI();
+  });
+})();
+</script>
+<script>
+(function syncPrismTheme(){
+  function apply(){
+    try {
+      var isDark = !!(window.parent && window.parent.document && window.parent.document.body && window.parent.document.body.classList.contains('theme-type-dark'));
+      document.body.classList.toggle('prism-dark', isDark);
+      document.body.classList.toggle('theme-dark', isDark);
+      document.body.classList.toggle('dark-ui', isDark);
+    } catch(e) {}
+  }
+  apply();
+  setInterval(apply, 900);
+})();
+</script>
+</body>
+</html>
