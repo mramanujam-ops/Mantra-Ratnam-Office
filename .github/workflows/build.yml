@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# SPDX-FileCopyrightText: Euro-Office contributors & Mantra Ratnam Office
+# SPDX-FileCopyrightText: Euro-Office contributors & Prism Office
 
-name: Build Mantra Ratnam Office (Windows/Linux)
+name: Build Prism Office (Windows/Linux)
 
 on:
   workflow_dispatch:
@@ -38,16 +38,16 @@ jobs:
       run_windows: ${{ steps.plan.outputs.run_windows }}
       run_linux: ${{ steps.plan.outputs.run_linux }}
     steps:
-      - name: Configure Mantra Ratnam Office brand
+      - name: Configure Prism Office brand
         id: plan
         env:
           BRANDS: |
             [
               {
-                "name": "mantra-ratnam-office",
-                "company_name": "Mantra Ratnam",
-                "product_name": "Mantra Ratnam Office",
-                "publisher_name": "Mantra Ratnam",
+                "name": "prism-office",
+                "company_name": "Prism Office",
+                "product_name": "Prism Office",
+                "publisher_name": "Prism Office",
                 "publisher_url": "https://github.com/${{ github.repository }}",
                 "branding_dir": ".",
                 "cache_prefix": "",
@@ -61,8 +61,8 @@ jobs:
                 "sign": false,
                 "updater": false,
                 "updater_test": false,
-                "package_name": "Mantra-Ratnam-Office",
-                "bundle_id": "in.mantraratnam.office"
+                "package_name": "Prism-Office",
+                "bundle_id": "com.prismoffice.desktop"
               }
             ]
         run: |
@@ -102,7 +102,7 @@ jobs:
           echo "$versions" | tee -a "$GITHUB_OUTPUT"
 
   build-common:
-    name: build-common (Mantra Ratnam Office)
+    name: build-common (Prism Office)
     runs-on: ubuntu-latest
     needs: [plan, version]
     permissions:
@@ -127,7 +127,7 @@ jobs:
       - name: Record build commits
         shell: bash
         run: |
-          echo "BUILD_COMMITS=Mantra-Ratnam-Office=$(git rev-parse HEAD) $(git submodule foreach --quiet 'echo $name=$(git rev-parse HEAD)' | tr '\n' ' ')" >> "$GITHUB_ENV"
+          echo "BUILD_COMMITS=Prism-Office=$(git rev-parse HEAD) $(git submodule foreach --quiet 'echo $name=$(git rev-parse HEAD)' | tr '\n' ' ')" >> "$GITHUB_ENV"
           echo "BUILD_DATE=$(date -u +%F)" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
@@ -168,7 +168,7 @@ jobs:
             sdkjs-desktop.tags=
             desktop-js.tags=
             web-apps.tags=
-            desktop-common.tags=mantra-ratnam-office/desktop-common:${{ needs.version.outputs.sha_short }}
+            desktop-common.tags=prism-office/desktop-common:${{ needs.version.outputs.sha_short }}
             desktop-common.output=type=tar,dest=./common.tar
         env:
           GIT_COMMIT: ${{ needs.version.outputs.sha_short }}
@@ -198,7 +198,7 @@ jobs:
           retention-days: 2
 
   build-windows:
-    name: build-windows (amd64, Mantra Ratnam Office)
+    name: build-windows (amd64, Prism Office)
     if: needs.plan.outputs.run_windows == 'true'
     runs-on: windows-2022
     needs: [plan, version, build-common]
@@ -328,7 +328,7 @@ jobs:
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: windows-packages-mantra-ratnam-office-amd64
+          name: windows-packages-prism-office-amd64
           path: |
             desktop-apps/package/zip/*-windows-*.zip
             desktop-apps/package/inno/*-windows-*.exe
@@ -336,7 +336,7 @@ jobs:
           retention-days: 7
 
   build-linux:
-    name: build-linux (amd64, Mantra Ratnam Office)
+    name: build-linux (amd64, Prism Office)
     if: needs.plan.outputs.run_linux == 'true'
     runs-on: ubuntu-latest
     needs: [plan, version, build-common]
@@ -371,7 +371,7 @@ jobs:
 
       - name: Record build commits
         shell: bash
-        run: echo "BUILD_COMMITS=Mantra-Ratnam-Office=$(git rev-parse HEAD) $(git submodule foreach --quiet 'echo $name=$(git rev-parse HEAD)' | tr '\n' ' ')" >> "$GITHUB_ENV"
+        run: echo "BUILD_COMMITS=Prism-Office=$(git rev-parse HEAD) $(git submodule foreach --quiet 'echo $name=$(git rev-parse HEAD)' | tr '\n' ' ')" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -419,7 +419,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: linux-packages-mantra-ratnam-office-amd64
+          name: linux-packages-prism-office-amd64
           path: |
             build/linux/deploy/packages/*.deb
             build/linux/deploy/packages/*.rpm
