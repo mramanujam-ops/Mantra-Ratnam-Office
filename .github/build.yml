@@ -1,0 +1,427 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: Euro-Office contributors & Prism Office
+
+name: Build Prism Office (Windows/Linux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_windows:
+        description: Build Windows (.exe & .zip) — amd64
+        type: boolean
+        default: true
+      build_linux:
+        description: Build Ubuntu/Linux (.deb, .rpm, .tar.xz) — amd64
+        type: boolean
+        default: true
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Read-only reference to Euro-Office's public registry so base images and
+  # prebuilt core packages resolve cleanly (this workflow never pushes to it).
+  REGISTRY: ghcr.io/euro-office
+  BUILD_NUMBER: dev.1
+  BUILD_ROOT: /package
+  EO_CORE_CHANNELS: ${{ startsWith(github.ref, 'refs/tags/') && 'main' || '' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      brands: ${{ steps.plan.outputs.brands }}
+      run_windows: ${{ steps.plan.outputs.run_windows }}
+      run_linux: ${{ steps.plan.outputs.run_linux }}
+    steps:
+      - name: Configure Prism Office brand
+        id: plan
+        env:
+          BRANDS: |
+            [
+              {
+                "name": "prism-office",
+                "company_name": "Prism Office",
+                "product_name": "Prism Office",
+                "publisher_name": "Prism Office",
+                "publisher_url": "https://github.com/${{ github.repository }}",
+                "branding_dir": ".",
+                "cache_prefix": "",
+                "extra_bake_files": "",
+                "expect_assets": false,
+                "image_name": "desktop-common",
+                "extra_bake_files_common": "",
+                "extra_targets_common": "",
+                "extra_bake_files_linux": "",
+                "extra_targets_linux": "",
+                "sign": false,
+                "updater": false,
+                "updater_test": false,
+                "package_name": "Prism-Office",
+                "bundle_id": "com.prismoffice.desktop"
+              }
+            ]
+        run: |
+          set -euo pipefail
+          echo "brands=$(jq -c . <<<"$BRANDS")" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_windows=${{ inputs.build_windows }}" >> "$GITHUB_OUTPUT"
+            echo "run_linux=${{ inputs.build_linux }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_windows=true" >> "$GITHUB_OUTPUT"
+            echo "run_linux=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      product_version: ${{ steps.meta.outputs.product_version }}
+      build_number:    ${{ steps.meta.outputs.build_number }}
+      ref_name:        ${{ steps.meta.outputs.ref_name }}
+      sha_short:       ${{ steps.meta.outputs.sha_short }}
+      update_version:  ${{ steps.meta.outputs.update_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Compute version
+        id: meta
+        run: |
+          echo "ref_name=$(echo "$GITHUB_REF_NAME" | tr '/' '-')" >> "$GITHUB_OUTPUT"
+          echo "sha_short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          if [ "${{ startsWith(github.ref, 'refs/tags/') }}" = true ]; then
+            versions=$(build/version.sh --tag "$GITHUB_REF_NAME")
+          else
+            versions=$(build/version.sh --dev "$GITHUB_RUN_NUMBER")
+          fi
+          echo "$versions" | tee -a "$GITHUB_OUTPUT"
+
+  build-common:
+    name: build-common (Prism Office)
+    runs-on: ubuntu-latest
+    needs: [plan, version]
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: ${{ fromJSON(needs.plan.outputs.brands) }}
+    steps:
+      - name: Free runner disk space for Docker build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Checkout repository (with submodules)
+        uses: actions/checkout@v4
+        with:
+          path: .
+          submodules: recursive
+
+      - name: Record build commits
+        shell: bash
+        run: |
+          echo "BUILD_COMMITS=Prism-Office=$(git rev-parse HEAD) $(git submodule foreach --quiet 'echo $name=$(git rev-parse HEAD)' | tr '\n' ' ')" >> "$GITHUB_ENV"
+          echo "BUILD_DATE=$(date -u +%F)" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        id: buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (read-only)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch prebuilt core-wasm package
+        id: core-wasm
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./build/fetch-core-wasm.sh
+          if [ -d build/core-wasm-package ]; then
+            echo "CORE_WASM_PACKAGE=./core-wasm-package" >> "$GITHUB_ENV"
+            echo "prebuilt=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build desktop-common
+        uses: docker/bake-action@v5
+        with:
+          workdir: ./build
+          files: |
+            ./docker-bake.hcl
+          targets: desktop-common
+          push: false
+          set: |
+            *.context=..
+            core-wasm.tags=
+            sdkjs-desktop.tags=
+            desktop-js.tags=
+            web-apps.tags=
+            desktop-common.tags=prism-office/desktop-common:${{ needs.version.outputs.sha_short }}
+            desktop-common.output=type=tar,dest=./common.tar
+        env:
+          GIT_COMMIT: ${{ needs.version.outputs.sha_short }}
+          REGISTRY: ${{ env.REGISTRY }}
+          PRODUCT_VERSION: ${{ needs.version.outputs.product_version }}
+          BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
+          BUILD_ROOT: ${{ env.BUILD_ROOT }}
+          CORE_WASM_PACKAGE: ${{ env.CORE_WASM_PACKAGE }}
+          NUGET_CACHE: local
+          BRANDING_DIR: ${{ matrix.brand.branding_dir }}
+          COMPANY_NAME: ${{ matrix.brand.company_name }}
+          PRODUCT_NAME: ${{ matrix.brand.product_name }}
+
+      - name: Check plugin helpers in desktop-common
+        working-directory: ./build
+        run: |
+          files=$(tar -tvf common.tar)
+          for f in plugins.js plugins-ui.js plugins.css 3rd-Party.txt; do
+            grep -Eq "^-rw-r--r-- .* (\./)?editors/sdkjs-plugins/v1/$f$" <<<"$files" || { echo "::error::editors/sdkjs-plugins/v1/$f missing or not world-readable"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: common-files-${{ matrix.brand.name }}
+          path: ./build/common.tar
+          compression-level: 1
+          retention-days: 2
+
+  build-windows:
+    name: build-windows (amd64, Prism Office)
+    if: needs.plan.outputs.run_windows == 'true'
+    runs-on: windows-2022
+    needs: [plan, version, build-common]
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: ${{ fromJSON(needs.plan.outputs.brands) }}
+    env:
+      PYTHONUTF8: "1"
+      SCCACHE_DIR: ${{ github.workspace }}/.sccache
+      SCCACHE_CACHE_SIZE: 2G
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 2G
+    steps:
+      - name: Checkout repository (with submodules)
+        uses: actions/checkout@v4
+        with:
+          path: .
+          submodules: recursive
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: common-files-${{ matrix.brand.name }}
+          path: .
+
+      - name: Extract common
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .\common | Out-Null
+          tar -xf .\common.tar -C .\common
+
+      - name: Install Cygwin
+        uses: cygwin/cygwin-install-action@v4
+        with:
+          install-dir: 'C:\cygwin64'
+          add-to-path: false
+          packages: >-
+            automake
+            cmake
+            make
+            git
+            python3
+            python3-devel
+
+      - name: Install aqtinstall
+        shell: pwsh
+        run: python -m pip install --upgrade --break-system-packages aqtinstall
+
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.10
+
+      - name: Restore sccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-windows-amd64-${{ github.run_id }}
+          restore-keys: |
+            sccache-windows-amd64-
+
+      - name: Install Ninja
+        shell: pwsh
+        run: choco install ninja -y --no-progress
+
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@v11
+
+      - name: vcpkg cache key
+        id: vcpkg-key
+        shell: pwsh
+        run: |
+          $hash = '${{ hashFiles('core/vcpkg.json', 'core/vcpkg-configuration.json') }}'
+          "key=vcpkg-windows-amd64-$env:ImageVersion-$hash" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.cache/vcpkg
+          key: ${{ steps.vcpkg-key.outputs.key }}
+          restore-keys: vcpkg-windows-amd64-
+
+      - name: Build & package Windows EXE + ZIP
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $vcpkgCache = '${{ github.workspace }}/.cache/vcpkg'
+          New-Item -ItemType Directory -Force -Path $vcpkgCache | Out-Null
+          $env:VCPKG_BINARY_SOURCES = "clear;files,$vcpkgCache,readwrite"
+          # Map workspace to short drive X: so Inno Setup never hits Windows MAX_PATH (260 chars)
+          subst X: "${{ github.workspace }}"
+          Push-Location X:\
+          try {
+            X:\build\windows\build.ps1 -Ccache `
+              -CommonDir "X:\common" `
+              -ProductVersion "${{ needs.version.outputs.product_version }}" `
+              -BuildNumber "${{ needs.version.outputs.build_number }}" `
+              -Arch x64 `
+              -WinSdkVersion 10.0.22621.0 `
+              -Target standalone `
+              -CompanyName "${{ matrix.brand.company_name }}" `
+              -ProductName "${{ matrix.brand.product_name }}" `
+              -UpdateFeedUrl '' `
+              -UpdatePublicKey '' `
+              -UpdateVersion "${{ needs.version.outputs.update_version }}"
+          } finally {
+            Pop-Location
+          }
+
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true' && hashFiles('.cache/vcpkg/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.cache/vcpkg
+          key: ${{ steps.vcpkg-key.outputs.key }}
+
+      - name: Save sccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-windows-amd64-${{ github.run_id }}
+
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages-prism-office-amd64
+          path: |
+            desktop-apps/package/zip/*-windows-*.zip
+            desktop-apps/package/inno/*-windows-*.exe
+            desktop-apps/package/advinst/*.msi
+          retention-days: 7
+
+  build-linux:
+    name: build-linux (amd64, Prism Office)
+    if: needs.plan.outputs.run_linux == 'true'
+    runs-on: ubuntu-latest
+    needs: [plan, version, build-common]
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: ${{ fromJSON(needs.plan.outputs.brands) }}
+    steps:
+      - name: Free runner disk space for Docker build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Checkout repository (with submodules)
+        uses: actions/checkout@v4
+        with:
+          path: .
+          submodules: recursive
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: common-files-${{ matrix.brand.name }}
+          path: ./build/linux
+
+      - name: Extract common
+        run: |
+          mkdir -p ./build/linux/common
+          tar -xf ./build/linux/common.tar -C ./build/linux/common
+
+      - name: Record build commits
+        shell: bash
+        run: echo "BUILD_COMMITS=Prism-Office=$(git rev-parse HEAD) $(git submodule foreach --quiet 'echo $name=$(git rev-parse HEAD)' | tr '\n' ' ')" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (read-only)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch prebuilt core
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./build/linux/fetch-core.sh
+
+      - name: Build Ubuntu/Linux packages (.deb, .rpm, .tar.xz)
+        uses: docker/bake-action@v5
+        with:
+          workdir: ./build/linux
+          files: |
+            ./docker-bake.hcl
+          targets: packages
+          push: false
+          set: |
+            *.context=../..
+            core-base.tags=
+            desktop-linux.tags=
+            desktop-linux.contexts.desktop-common=./common
+            packages.tags=
+        env:
+          GIT_COMMIT: ${{ needs.version.outputs.sha_short }}
+          REGISTRY: ${{ env.REGISTRY }}
+          PRODUCT_VERSION: ${{ needs.version.outputs.product_version }}
+          BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
+          BUILD_ROOT: ${{ env.BUILD_ROOT }}
+          NUGET_CACHE: local
+          BRANDING_DIR: ${{ matrix.brand.branding_dir }}
+          COMPANY_NAME: ${{ matrix.brand.company_name }}
+          PRODUCT_NAME: ${{ matrix.brand.product_name }}
+          PUBLISHER_NAME: ${{ matrix.brand.publisher_name }}
+          PUBLISHER_URL: ${{ matrix.brand.publisher_url }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages-prism-office-amd64
+          path: |
+            build/linux/deploy/packages/*.deb
+            build/linux/deploy/packages/*.rpm
+            build/linux/deploy/packages/*.tar.xz
+          retention-days: 7
