@@ -190,6 +190,47 @@ jobs:
             grep -Eq "^-rw-r--r-- .* (\./)?editors/sdkjs-plugins/v1/$f$" <<<"$files" || { echo "::error::editors/sdkjs-plugins/v1/$f missing or not world-readable"; exit 1; }
           done
 
+      - name: Auto-bundle Prism Office CorpUI v3.5 theme & 4 offline studios
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/prism_common
+          tar -xf ./build/common.tar -C /tmp/prism_common
+          HTML_FILE=$(find /tmp/prism_common -maxdepth 3 -name "index.html" | head -n 1 || true)
+          if [ -z "$HTML_FILE" ]; then
+            echo "::warning::index.html not found inside common.tar; copying assets to root"
+            DEST="/tmp/prism_common"
+          else
+            DEST=$(dirname "$HTML_FILE")
+            echo "Found index.html at: $HTML_FILE"
+            python3 - "$HTML_FILE" << 'PYEOF'
+          import sys, re
+          p = sys.argv[1]
+          with open(p, "r", encoding="utf-8") as f:
+              html = f.read()
+          html = re.sub(r'<link[^>]*href="mantra_theme\.css[^"]*"[^>]*>\s*', '', html, flags=re.I)
+          html = re.sub(r'<script[^>]*src="mantra_ui\.js[^"]*"[^>]*></script>\s*', '', html, flags=re.I)
+          html = re.sub(r'</head>', '<link rel="stylesheet" href="mantra_theme.css?v=58">\n</head>', html, count=1, flags=re.I)
+          # Insert script before the LAST </body> tag
+          idx = html.lower().rfind("</body>")
+          if idx != -1:
+              html = html[:idx] + '<script src="mantra_ui.js?v=58"></script>\n' + html[idx:]
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(html)
+          print("Patched", p)
+          PYEOF
+          fi
+          for f in app.ico mantra_logo.png mantra_theme.css mantra_ui.js mantra_lipidocs.html mantra_lipislides.html mantra_ebook.html mantra_graphic.html; do
+            if [ -f "./$f" ]; then
+              cp -f "./$f" "$DEST/$f"
+              chmod 644 "$DEST/$f"
+              echo "Bundled $f -> $DEST/$f"
+            else
+              echo "::warning::Missing ./$f in repo root"
+            fi
+          done
+          tar -cf ./build/common.tar -C /tmp/prism_common .
+          rm -rf /tmp/prism_common
+
       - uses: actions/upload-artifact@v4
         with:
           name: common-files-${{ matrix.brand.name }}
