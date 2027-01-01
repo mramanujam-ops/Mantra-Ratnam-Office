@@ -210,10 +210,11 @@ jobs:
           html = re.sub(r'<link[^>]*href="mantra_theme\.css[^"]*"[^>]*>\s*', '', html, flags=re.I)
           html = re.sub(r'<script[^>]*src="mantra_ui\.js[^"]*"[^>]*></script>\s*', '', html, flags=re.I)
           html = re.sub(r'</head>', '<link rel="stylesheet" href="mantra_theme.css?v=58">\n</head>', html, count=1, flags=re.I)
-          # Insert script before the LAST </body> tag
-          idx = html.lower().rfind("</body>")
-          if idx != -1:
-              html = html[:idx] + '<script src="mantra_ui.js?v=58"></script>\n' + html[idx:]
+          # Insert script before the LAST </body> tag (regex avoids Unicode .lower() index shift)
+          matches = list(re.finditer(r"</body>", html, flags=re.I))
+          if matches:
+              pos = matches[-1].start()
+              html = html[:pos] + '<script src="mantra_ui.js?v=58"></script>\n' + html[pos:]
           with open(p, "w", encoding="utf-8") as f:
               f.write(html)
           print("Patched", p)
